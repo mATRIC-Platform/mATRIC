@@ -53,7 +53,10 @@ describe("the signup form", () => {
     vi.clearAllMocks()
   })
 
-  const fill = async (user: ReturnType<typeof userEvent.setup>, overrides: Record<string, string> = {}) => {
+  const fill = async (
+    user: ReturnType<typeof userEvent.setup>,
+    overrides: Record<string, string> = {},
+  ) => {
     const values = {
       first: "Ada",
       last: "Lovelace",
@@ -87,7 +90,8 @@ describe("the signup form", () => {
     await fill(user)
     await user.click(screen.getByRole("button", { name: /sign up/i }))
     await waitFor(() => expect(UsersService.registerUser).toHaveBeenCalled())
-    const body = (UsersService.registerUser as ReturnType<typeof vi.fn>).mock.calls[0][0].requestBody
+    const body = (UsersService.registerUser as ReturnType<typeof vi.fn>).mock
+      .calls[0][0].requestBody
     expect(body.first_name).toBe("Ada")
     expect(body.country).toBe("United Kingdom")
     expect(body).not.toHaveProperty("acknowledged")
@@ -99,7 +103,9 @@ describe("the signup form", () => {
     await fill(user)
     await user.click(screen.getByRole("checkbox"))
     await user.click(screen.getByRole("button", { name: /sign up/i }))
-    expect(await screen.findByText(/privacy notice/i, { selector: "div" })).toBeInTheDocument()
+    expect(
+      await screen.findByText(/privacy notice/i, { selector: "div" }),
+    ).toBeInTheDocument()
     expect(UsersService.registerUser).not.toHaveBeenCalled()
   })
 
@@ -108,7 +114,9 @@ describe("the signup form", () => {
     renderPage(<SignUp />)
     await fill(user, { password: "short" })
     await user.click(screen.getByRole("button", { name: /sign up/i }))
-    expect(await screen.findByText(/at least 8 characters/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/at least 8 characters/i),
+    ).toBeInTheDocument()
     expect(UsersService.registerUser).not.toHaveBeenCalled()
   })
 
@@ -117,7 +125,9 @@ describe("the signup form", () => {
     renderPage(<SignUp />)
     await fill(user, { email: "not-an-email" })
     await user.click(screen.getByRole("button", { name: /sign up/i }))
-    await waitFor(() => expect(UsersService.registerUser).not.toHaveBeenCalled())
+    await waitFor(() =>
+      expect(UsersService.registerUser).not.toHaveBeenCalled(),
+    )
   })
 
   it("requires a country", async () => {
@@ -125,7 +135,10 @@ describe("the signup form", () => {
     renderPage(<SignUp />)
     await user.type(screen.getByPlaceholderText(/first name/i), "Ada")
     await user.type(screen.getByPlaceholderText(/last name/i), "Lovelace")
-    await user.type(screen.getByPlaceholderText(/^email$/i), "someone@example.com")
+    await user.type(
+      screen.getByPlaceholderText(/^email$/i),
+      "someone@example.com",
+    )
     await user.type(screen.getByPlaceholderText(/^password$/i), "testing1234")
     await user.click(screen.getByRole("checkbox"))
     await user.click(screen.getByRole("button", { name: /sign up/i }))
@@ -161,7 +174,10 @@ describe("the password recovery form", () => {
     const user = userEvent.setup()
     renderPage(<RecoverPassword />)
 
-    await user.type(screen.getByPlaceholderText(/email/i), "someone@example.com")
+    await user.type(
+      screen.getByPlaceholderText(/email/i),
+      "someone@example.com",
+    )
     await user.click(screen.getByRole("button", { name: /continue/i }))
 
     await waitFor(() =>
@@ -178,7 +194,9 @@ describe("the password recovery form", () => {
     await user.type(screen.getByPlaceholderText(/email/i), "not-an-email")
     await user.click(screen.getByRole("button", { name: /continue/i }))
 
-    await waitFor(() => expect(LoginService.recoverPassword).not.toHaveBeenCalled())
+    await waitFor(() =>
+      expect(LoginService.recoverPassword).not.toHaveBeenCalled(),
+    )
   })
 })
 
@@ -235,6 +253,8 @@ describe("the password reset form", () => {
     await user.type(fields[1], "replacement1234")
     await user.click(screen.getByRole("button", { name: /reset password/i }))
 
-    await waitFor(() => expect(LoginService.resetPassword).not.toHaveBeenCalled())
+    await waitFor(() =>
+      expect(LoginService.resetPassword).not.toHaveBeenCalled(),
+    )
   })
 })

@@ -1,16 +1,16 @@
 // frontend/src/hooks/useAuth.ts
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { useState } from "react"
 import { AxiosError } from "axios"
+import { useState } from "react"
 
 import {
   type Body_login_login_access_token as AccessToken,
   type ApiError,
   LoginService,
   type UserPublic,
-  UsersService,
   type UserRegister,
+  UsersService,
 } from "../client"
 import useCustomToast from "./useCustomToast"
 
@@ -54,16 +54,25 @@ const useAuth = () => {
 
   // --- Sign up ---
   const signUpMutation = useMutation({
-    mutationFn: (data: UserRegister) => UsersService.registerUser({ requestBody: data }),
+    mutationFn: (data: UserRegister) =>
+      UsersService.registerUser({ requestBody: data }),
     onSuccess: () => {
       navigate({ to: "/login" })
-      showToast("Account created.", "Your account has been created successfully.", "success")
+      showToast(
+        "Account created.",
+        "Your account has been created successfully.",
+        "success",
+      )
     },
     onError: (err: ApiError | AxiosError) => {
       let errDetail: unknown = (err as ApiError).body as any
       if (err instanceof AxiosError) errDetail = err.message
       const msg =
-        (typeof errDetail === "object" && errDetail && (errDetail as any).detail) || String(errDetail) || "Something went wrong."
+        (typeof errDetail === "object" &&
+          errDetail &&
+          (errDetail as any).detail) ||
+        String(errDetail) ||
+        "Something went wrong."
       showToast("Something went wrong.", msg, "error")
     },
     onSettled: () => {
@@ -90,7 +99,11 @@ const useAuth = () => {
       if (err instanceof AxiosError) errDetail = err.message
       if (Array.isArray(errDetail)) errDetail = "Something went wrong"
       const msg =
-        (typeof errDetail === "object" && errDetail && (errDetail as any).detail) || String(errDetail) || "Something went wrong"
+        (typeof errDetail === "object" &&
+          errDetail &&
+          (errDetail as any).detail) ||
+        String(errDetail) ||
+        "Something went wrong"
       setError(msg)
     },
   })

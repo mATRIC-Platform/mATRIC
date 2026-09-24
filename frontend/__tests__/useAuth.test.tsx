@@ -23,7 +23,9 @@ vi.mock("../src/client", async () => {
     LoginService: { loginAccessToken: vi.fn() },
     UsersService: {
       registerUser: vi.fn(() => Promise.resolve({})),
-      readUserMe: vi.fn(() => Promise.resolve({ email: "someone@example.com" })),
+      readUserMe: vi.fn(() =>
+        Promise.resolve({ email: "someone@example.com" }),
+      ),
     },
   }
 })
@@ -35,7 +37,9 @@ const wrapper = ({ children }: { children: ReactNode }) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  return (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  )
 }
 
 describe("recognising a logged in visitor", () => {
@@ -64,7 +68,9 @@ describe("logging in", () => {
   })
 
   it("stores the token under both keys so older code keeps working", async () => {
-    ;(LoginService.loginAccessToken as ReturnType<typeof vi.fn>).mockResolvedValue({
+    ;(
+      LoginService.loginAccessToken as ReturnType<typeof vi.fn>
+    ).mockResolvedValue({
       access_token: "a-new-token",
     })
 
@@ -83,7 +89,9 @@ describe("logging in", () => {
   })
 
   it("reports the reason when the credentials are refused", async () => {
-    ;(LoginService.loginAccessToken as ReturnType<typeof vi.fn>).mockRejectedValue({
+    ;(
+      LoginService.loginAccessToken as ReturnType<typeof vi.fn>
+    ).mockRejectedValue({
       body: { detail: "Incorrect username or password" },
     })
 
@@ -101,7 +109,9 @@ describe("logging in", () => {
   })
 
   it("clears a reported error when asked", async () => {
-    ;(LoginService.loginAccessToken as ReturnType<typeof vi.fn>).mockRejectedValue({
+    ;(
+      LoginService.loginAccessToken as ReturnType<typeof vi.fn>
+    ).mockRejectedValue({
       body: { detail: "Incorrect username or password" },
     })
 

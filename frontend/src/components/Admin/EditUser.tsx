@@ -18,11 +18,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { type SubmitHandler, useForm } from "react-hook-form"
 
-import {
-  type ApiError,
-  type UserPublic,
-  UsersService,
-} from "../../client"
+import { type ApiError, type UserPublic, UsersService } from "../../client"
 import useCustomToast from "../../hooks/useCustomToast"
 import { confirmPasswordRules, passwordRules } from "../../utils"
 
@@ -142,10 +138,15 @@ const EditUser = ({ user, isOpen, onClose }: EditUserProps) => {
               )}
             </FormControl>
             <FormControl mt={4} isInvalid={!!errors.confirm_password}>
-              <FormLabel htmlFor="confirm_password">Confirm the new password</FormLabel>
+              <FormLabel htmlFor="confirm_password">
+                Confirm the new password
+              </FormLabel>
               <Input
                 id="confirm_password"
-                {...register("confirm_password", confirmPasswordRules(getValues, false))}
+                {...register(
+                  "confirm_password",
+                  confirmPasswordRules(getValues, false),
+                )}
                 placeholder="Repeat the new password"
                 type="password"
               />

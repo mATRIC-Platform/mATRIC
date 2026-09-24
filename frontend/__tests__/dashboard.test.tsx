@@ -13,7 +13,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => options,
-  Link: ({ children, to, ...rest }: { children: React.ReactNode; to?: string }) => (
+  Link: ({
+    children,
+    to,
+    ...rest
+  }: { children: React.ReactNode; to?: string }) => (
     <a href={to} {...rest}>
       {children}
     </a>
@@ -44,7 +48,8 @@ vi.mock("recharts", () => {
 import { Route } from "../src/routes/_layout/index"
 import { renderPage } from "./support/render"
 
-const Dashboard = (Route as unknown as { component: () => JSX.Element }).component
+const Dashboard = (Route as unknown as { component: () => JSX.Element })
+  .component
 
 const agents = [
   { id: "1", ap_id: "ap-001", configuration: {}, onboard: true },
@@ -83,7 +88,8 @@ describe("the dashboard", () => {
       const url = String(input)
       if (url.includes("agent_details")) return respondWith(agents)
       if (url.includes("agent_metrics")) return respondWith(metricNames)
-      if (url.includes("agent_multi_metric_data")) return respondWith(multiMetric)
+      if (url.includes("agent_multi_metric_data"))
+        return respondWith(multiMetric)
       return respondWith({})
     }) as unknown as typeof fetch
   })
@@ -107,7 +113,9 @@ describe("the dashboard", () => {
   it("sends the stored token with its requests", async () => {
     renderPage(<Dashboard />)
     await waitFor(() =>
-      expect((global.fetch as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(0),
+      expect(
+        (global.fetch as ReturnType<typeof vi.fn>).mock.calls.length,
+      ).toBeGreaterThan(0),
     )
     const [, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0]
     expect(init.headers.Authorization).toBe("Bearer a-token")
@@ -127,7 +135,9 @@ describe("the dashboard", () => {
 
   it("offers a way to search the metrics when there are many", async () => {
     renderPage(<Dashboard />)
-    expect(await screen.findByPlaceholderText(/search metrics/i)).toBeInTheDocument()
+    expect(
+      await screen.findByPlaceholderText(/search metrics/i),
+    ).toBeInTheDocument()
   })
 
   it("narrows the metric list as the search is typed", async () => {
@@ -150,12 +160,15 @@ describe("the dashboard", () => {
     }) as unknown as typeof fetch
 
     renderPage(<Dashboard />)
-    expect(await screen.findByText(/no data in this window/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/no data in this window/i),
+    ).toBeInTheDocument()
   })
 
   it("reports a failure rather than showing an empty chart", async () => {
-    global.fetch = vi.fn(async () => respondWith({ detail: "unavailable" }, false)) as
-      unknown as typeof fetch
+    global.fetch = vi.fn(async () =>
+      respondWith({ detail: "unavailable" }, false),
+    ) as unknown as typeof fetch
 
     renderPage(<Dashboard />)
     expect(await screen.findByText(/failed/i)).toBeInTheDocument()

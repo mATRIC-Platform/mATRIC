@@ -8,6 +8,7 @@
   },
   "linter": {
     "enabled": true,
+    "ignore": ["src/client"],
     "rules": {
       "recommended": true,
       "suspicious": {

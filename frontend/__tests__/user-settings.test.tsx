@@ -13,7 +13,11 @@ const navigate = vi.fn()
 const logout = vi.fn()
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to, ...rest }: { children: React.ReactNode; to?: string }) => (
+  Link: ({
+    children,
+    to,
+    ...rest
+  }: { children: React.ReactNode; to?: string }) => (
     <a href={to} {...rest}>
       {children}
     </a>
@@ -22,7 +26,10 @@ vi.mock("@tanstack/react-router", () => ({
 }))
 
 vi.mock("../src/hooks/useAuth", () => ({
-  default: () => ({ logout, user: { username: "someone@example.com", roles: "{user}" } }),
+  default: () => ({
+    logout,
+    user: { username: "someone@example.com", roles: "{user}" },
+  }),
   isLoggedIn: () => true,
 }))
 
@@ -33,14 +40,16 @@ vi.mock("../src/client", async () => {
     UsersService: {
       updatePasswordMe: vi.fn(() => Promise.resolve({})),
       deleteUserMe: vi.fn(() => Promise.resolve({})),
-      readUserMe: vi.fn(() => Promise.resolve({ email: "someone@example.com" })),
+      readUserMe: vi.fn(() =>
+        Promise.resolve({ email: "someone@example.com" }),
+      ),
     },
   }
 })
 
 import { UsersService } from "../src/client"
-import ChangePassword from "../src/components/UserSettings/ChangePassword"
 import UserMenu from "../src/components/Common/UserMenu"
+import ChangePassword from "../src/components/UserSettings/ChangePassword"
 import { renderPage } from "./support/render"
 
 describe("changing a password", () => {
@@ -61,10 +70,15 @@ describe("changing a password", () => {
 
     await user.type(screen.getByLabelText(/current password/i), "testing1234")
     await user.type(screen.getByLabelText(/^set password/i), "replacement1234")
-    await user.type(screen.getByLabelText(/confirm password/i), "replacement1234")
+    await user.type(
+      screen.getByLabelText(/confirm password/i),
+      "replacement1234",
+    )
     await user.click(screen.getByRole("button", { name: /save/i }))
 
-    await waitFor(() => expect(UsersService.updatePasswordMe).toHaveBeenCalled())
+    await waitFor(() =>
+      expect(UsersService.updatePasswordMe).toHaveBeenCalled(),
+    )
   })
 
   it("refuses a confirmation that does not match", async () => {
@@ -73,7 +87,10 @@ describe("changing a password", () => {
 
     await user.type(screen.getByLabelText(/current password/i), "testing1234")
     await user.type(screen.getByLabelText(/^set password/i), "replacement1234")
-    await user.type(screen.getByLabelText(/confirm password/i), "something-else")
+    await user.type(
+      screen.getByLabelText(/confirm password/i),
+      "something-else",
+    )
     await user.click(screen.getByRole("button", { name: /save/i }))
 
     expect(await screen.findByText(/do not match/i)).toBeInTheDocument()
@@ -89,7 +106,9 @@ describe("changing a password", () => {
     await user.type(screen.getByLabelText(/confirm password/i), "short")
     await user.click(screen.getByRole("button", { name: /save/i }))
 
-    expect(await screen.findByText(/at least 8 characters/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/at least 8 characters/i),
+    ).toBeInTheDocument()
     expect(UsersService.updatePasswordMe).not.toHaveBeenCalled()
   })
 })

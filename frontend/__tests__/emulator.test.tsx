@@ -15,7 +15,11 @@ vi.mock("../src/client", async () => {
     ...actual,
     EmulatorService: {
       createEmulator: vi.fn(() =>
-        Promise.resolve({ id: "job-1", status: "queued", message: "Emulation created" }),
+        Promise.resolve({
+          id: "job-1",
+          status: "queued",
+          message: "Emulation created",
+        }),
       ),
     },
   }
@@ -91,7 +95,9 @@ describe("the emulator wizard", () => {
     await user.click(screen.getByRole("button", { name: /next/i }))
     await user.click(screen.getByRole("button", { name: /back/i }))
 
-    expect(await screen.findByLabelText(/access point type/i)).toBeInTheDocument()
+    expect(
+      await screen.findByLabelText(/access point type/i),
+    ).toBeInTheDocument()
   })
 
   it("keeps the answers already given when stepping back", async () => {
@@ -114,9 +120,11 @@ describe("the emulator wizard", () => {
     await user.click(await screen.findByRole("button", { name: /next/i }))
     await user.click(await screen.findByRole("button", { name: /submit/i }))
 
-    await waitFor(() => expect(EmulatorService.createEmulator).toHaveBeenCalled())
-    const body = (EmulatorService.createEmulator as ReturnType<typeof vi.fn>).mock
-      .calls[0][0].requestBody
+    await waitFor(() =>
+      expect(EmulatorService.createEmulator).toHaveBeenCalled(),
+    )
+    const body = (EmulatorService.createEmulator as ReturnType<typeof vi.fn>)
+      .mock.calls[0][0].requestBody
     expect(body.emulator_type).toBe("WiFi")
     expect(body.location).toBe("Bristol")
   })
@@ -130,11 +138,15 @@ describe("the emulator wizard", () => {
     await user.click(await screen.findByRole("button", { name: /next/i }))
     await user.click(await screen.findByRole("button", { name: /submit/i }))
 
-    expect(await screen.findByLabelText(/access point type/i)).toBeInTheDocument()
+    expect(
+      await screen.findByLabelText(/access point type/i),
+    ).toBeInTheDocument()
   })
 
   it("reports a submission that fails rather than appearing to succeed", async () => {
-    ;(EmulatorService.createEmulator as ReturnType<typeof vi.fn>).mockRejectedValue({
+    ;(
+      EmulatorService.createEmulator as ReturnType<typeof vi.fn>
+    ).mockRejectedValue({
       body: { detail: "Emulator host unreachable" },
     })
     const user = userEvent.setup()
@@ -145,6 +157,8 @@ describe("the emulator wizard", () => {
     await user.click(await screen.findByRole("button", { name: /next/i }))
     await user.click(await screen.findByRole("button", { name: /submit/i }))
 
-    expect(await screen.findByText(/emulator host unreachable/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/emulator host unreachable/i),
+    ).toBeInTheDocument()
   })
 })

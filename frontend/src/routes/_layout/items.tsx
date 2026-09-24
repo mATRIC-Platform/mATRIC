@@ -1,5 +1,5 @@
 // frontend/src/routes/_layout/items.tsx
-import { createFileRoute, redirect, Link } from "@tanstack/react-router"
+import { Link, createFileRoute, redirect } from "@tanstack/react-router"
 
 function LegacyItemsRedirect() {
   return (

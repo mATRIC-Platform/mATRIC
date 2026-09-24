@@ -1,21 +1,21 @@
-'use client'
+"use client"
 
-import { useMemo, useState } from 'react'
 import {
-  Progress,
   Box,
-  ButtonGroup,
   Button,
+  ButtonGroup,
   Flex,
+  Progress,
   useToast,
-} from '@chakra-ui/react'
+} from "@chakra-ui/react"
+import { useMemo, useState } from "react"
 
-import Form1 from './StepOne'
-import Form2 from './StepTwo'
-import Form3 from './StepThree'
+import Form1 from "./StepOne"
+import Form3 from "./StepThree"
+import Form2 from "./StepTwo"
 
 // RELATIVE import from components/Emulator -> src/client
-import { EmulatorService, type EmulatorCreateRequest } from '../../client'
+import { type EmulatorCreateRequest, EmulatorService } from "../../client"
 
 type EmulatorFormState = {
   emulator_type: string
@@ -28,13 +28,13 @@ type EmulatorFormState = {
 }
 
 const INITIAL_STATE: EmulatorFormState = {
-  emulator_type: '',
-  location: '',
+  emulator_type: "",
+  location: "",
   access_points: 1,
   users: 10,
   traffic_limit: null,
   duration: 5,
-  description: '',
+  description: "",
 }
 
 type Props = { onDone?: () => void }
@@ -48,7 +48,10 @@ export default function Multistep({ onDone }: Props) {
 
   const canGoNext = useMemo(() => {
     if (step === 1) {
-      return values.emulator_type.trim().length > 0 && values.location.trim().length > 0
+      return (
+        values.emulator_type.trim().length > 0 &&
+        values.location.trim().length > 0
+      )
     }
     if (step === 2) {
       return values.access_points > 0 && values.users > 0 && values.duration > 0
@@ -59,12 +62,12 @@ export default function Multistep({ onDone }: Props) {
   const next = () => {
     if (!canGoNext) {
       toast({
-        title: 'Missing required fields',
+        title: "Missing required fields",
         description:
           step === 1
-            ? 'Please select emulator type and enter a location.'
-            : 'Please set Access Points, Users and Duration to positive values.',
-        status: 'warning',
+            ? "Please select emulator type and enter a location."
+            : "Please set Access Points, Users and Duration to positive values.",
+        status: "warning",
         duration: 3000,
         isClosable: true,
       })
@@ -79,7 +82,10 @@ export default function Multistep({ onDone }: Props) {
     setProgress((p) => Math.max(33.33, p - 33.33))
   }
 
-  const onChange = <K extends keyof EmulatorFormState>(key: K, value: EmulatorFormState[K]) => {
+  const onChange = <K extends keyof EmulatorFormState>(
+    key: K,
+    value: EmulatorFormState[K],
+  ) => {
     setValues((v) => ({ ...v, [key]: value }))
   }
 
@@ -99,9 +105,9 @@ export default function Multistep({ onDone }: Props) {
       const res = await EmulatorService.createEmulator({ requestBody: body })
 
       toast({
-        title: 'Emulation created',
+        title: "Emulation created",
         description: res?.message ?? `Job ${res.id} is ${res.status}`,
-        status: 'success',
+        status: "success",
         duration: 3500,
         isClosable: true,
       })
@@ -111,12 +117,13 @@ export default function Multistep({ onDone }: Props) {
       setProgress(33.33)
       onDone?.()
     } catch (err: any) {
-      const msg = err?.body?.detail ?? err?.message ?? 'Failed to create emulator'
-      console.error('[Emulator] submit error', err)
+      const msg =
+        err?.body?.detail ?? err?.message ?? "Failed to create emulator"
+      console.error("[Emulator] submit error", err)
       toast({
-        title: 'Submit failed',
+        title: "Submit failed",
         description: String(msg),
-        status: 'error',
+        status: "error",
         duration: 5000,
         isClosable: true,
       })
@@ -150,7 +157,7 @@ export default function Multistep({ onDone }: Props) {
           onChange={onChange}
         />
       ) : (
-        <Form3 description={values.description ?? ''} onChange={onChange} />
+        <Form3 description={values.description ?? ""} onChange={onChange} />
       )}
 
       <ButtonGroup mt="5%" w="100%">

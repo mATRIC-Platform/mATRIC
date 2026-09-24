@@ -89,7 +89,9 @@ describe("password confirmation", () => {
   })
 
   it("compares against the new password on a reset form", () => {
-    const rules = confirmPasswordRules(() => ({ new_password: "replacement1234" }))
+    const rules = confirmPasswordRules(() => ({
+      new_password: "replacement1234",
+    }))
     expect(rules.validate("replacement1234")).toBe(true)
   })
 
@@ -107,7 +109,10 @@ describe("password confirmation", () => {
   })
 
   it("still refuses a mismatch on an optional pair once something is typed", () => {
-    const rules = confirmPasswordRules(() => ({ password: "testing1234" }), false)
+    const rules = confirmPasswordRules(
+      () => ({ password: "testing1234" }),
+      false,
+    )
     expect(rules.validate("")).toBe("The passwords do not match")
   })
 })

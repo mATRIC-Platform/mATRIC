@@ -4,24 +4,24 @@ import { request as __request } from "./core/request"
 
 import type {
   Body_login_login_access_token,
-  Message,
-  NewPassword,
-  Token,
-  UserPublic,
-  UpdatePassword,
-  UserCreate,
-  UserRegister,
-  UsersPublic,
-  UserUpdate,
-  UserUpdateMe,
-  ItemCreate,
-  ItemPublic,
-  ItemsPublic,
-  ItemUpdate,
   // Emulator
   EmulatorCreateRequest,
   EmulatorCreateResponse,
   EmulatorStatusResponse,
+  ItemCreate,
+  ItemPublic,
+  ItemUpdate,
+  ItemsPublic,
+  Message,
+  NewPassword,
+  Token,
+  UpdatePassword,
+  UserCreate,
+  UserPublic,
+  UserRegister,
+  UserUpdate,
+  UserUpdateMe,
+  UsersPublic,
 } from "./models"
 
 /* ===========================
@@ -48,7 +48,10 @@ export class LoginService {
   }
 
   public static testToken(): CancelablePromise<UserPublic> {
-    return __request(OpenAPI, { method: "POST", url: "/api/v1/login/test-token" })
+    return __request(OpenAPI, {
+      method: "POST",
+      url: "/api/v1/login/test-token",
+    })
   }
 
   public static recoverPassword(
@@ -329,14 +332,14 @@ export class EmulatorService {
 
     // Map UI fields -> API fields (send only what backend expects)
     const mapped = {
-      access_point_type: (requestBody as any).emulator_type,             // 5G / WiFi / LiFi
-      num_access_points: (requestBody as any).access_points,             // integer
+      access_point_type: (requestBody as any).emulator_type, // 5G / WiFi / LiFi
+      num_access_points: (requestBody as any).access_points, // integer
       locations: Array.isArray((requestBody as any).location)
         ? (requestBody as any).location
-        : [(requestBody as any).location],                               // array of strings
-      num_devices: (requestBody as any).users,                            // integer
-      duration: (requestBody as any).duration,                            // integer minutes from UI
-      description: (requestBody as any).description ?? null,              // optional
+        : [(requestBody as any).location], // array of strings
+      num_devices: (requestBody as any).users, // integer
+      duration: (requestBody as any).duration, // integer minutes from UI
+      description: (requestBody as any).description ?? null, // optional
     }
 
     return __request(OpenAPI, {

@@ -22,8 +22,8 @@ class ResizeObserverStub {
   unobserve() {}
   disconnect() {}
 }
-
-;(window as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverStub
+;(window as unknown as { ResizeObserver: unknown }).ResizeObserver =
+  ResizeObserverStub
 
 // Each test starts with no stored credentials and a clean document.
 beforeEach(() => {

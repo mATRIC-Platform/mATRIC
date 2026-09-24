@@ -134,6 +134,8 @@ export type EmulatorCreateRequest = {
   users: number
   /** Optional user traffic limit (Mbps, etc.) */
   traffic_limit?: number | null
+  /** Duration of the emulation in minutes */
+  duration: number
   /** Optional ISO date/time for start */
   start_time?: string | null
   /** Optional description */
@@ -143,14 +145,14 @@ export type EmulatorCreateRequest = {
 /** Response after creating an emulator job */
 export type EmulatorCreateResponse = {
   id: string
-  status: 'queued' | 'running' | 'completed' | 'failed'
+  status: "queued" | "running" | "completed" | "failed"
   message?: string | null
 }
 
 /** Poll-able status for an emulator job */
 export type EmulatorStatusResponse = {
   id: string
-  status: 'queued' | 'running' | 'completed' | 'failed'
+  status: "queued" | "running" | "completed" | "failed"
   progress?: number | null // 0..100
   message?: string | null
 }
