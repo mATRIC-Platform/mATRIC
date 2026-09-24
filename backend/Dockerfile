@@ -1,50 +1,46 @@
-FROM tiangolo/uvicorn-gunicorn-fastapi:python3.10
+FROM python:3.12-slim
 
 WORKDIR /app/
 
-# Install Poetry
-RUN curl -sSL https://install.python-poetry.org | POETRY_HOME=/opt/poetry python && \
-    ln -s /opt/poetry/bin/poetry /usr/local/bin/poetry && \
-    poetry config virtualenvs.create false
+ENV PYTHONPATH=/app \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    POETRY_VIRTUALENVS_CREATE=false \
+    ANSIBLE_PLAYBOOK_BIN=/usr/local/bin/ansible-playbook
 
-# Copy poetry files
+# Runtime tools: the Postgres client library, and what Ansible needs to reach
+# the emulated hosts.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl git libpq5 openssh-client sshpass \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir "poetry==2.1.3"
+
 COPY ./pyproject.toml ./poetry.lock* /app/
 
 # INSTALL_DEV=true also installs the development dependencies
 ARG INSTALL_DEV=false
 
-# Base system deps (keep ssh tools for Ansible use)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl ca-certificates git build-essential sshpass openssh-client \
- && rm -rf /var/lib/apt/lists/*
+# The compiler toolchain is present only while the dependencies install, so
+# that any package without a prebuilt wheel can build, and is removed again
+# in the same layer so the image does not carry it.
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev \
+ && if [ "$INSTALL_DEV" = "true" ]; then poetry install --no-root; else poetry install --no-root --only main; fi \
+ && pip install --no-cache-dir "ansible==9.*" \
+ && apt-get purge -y --auto-remove build-essential libpq-dev \
+ && rm -rf /var/lib/apt/lists/* /root/.cache
 
-# packaging 25 breaks the Poetry install on this base image, so it is pinned
-# below 25 before Poetry runs.
-RUN python -m pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    python -m pip install --no-cache-dir "packaging<25.0"
-
-# Install deps via poetry (uses system interpreter, no venv)
-RUN bash -lc 'if [ "$INSTALL_DEV" = "true" ]; then poetry install --no-root; else poetry install --no-root --only main; fi'
-
-ENV PYTHONPATH=/app
-
-# App files
+# Application files
 COPY ./scripts/ /app/
-COPY alembic.ini /app/
-COPY ./prestart.sh /app/
-COPY ./tests-start.sh /app/
+COPY alembic.ini prestart.sh tests-start.sh /app/
 COPY app /app/app
 
-# Ansible and requests are installed into the image's own interpreter, and
-# /usr/bin/python3 is pointed at it so that playbooks which name that path
-# see the same packages.
-RUN /usr/local/bin/python3 -m pip install --no-cache-dir \
-      "ansible==9.*" \
-      "requests==2.32.3" && \
-    ln -sf /usr/local/bin/python3 /usr/bin/python3 && \
-    ln -sf /usr/local/bin/pip3   /usr/bin/pip3
+# The start scripts live outside /app so that a development bind mount of
+# the source tree does not hide them.
+COPY start.sh start-reload.sh /
+RUN chmod +x /start.sh /start-reload.sh /app/prestart.sh
 
-# Make sure anything invoking ansible uses the pip installed launcher
-ENV ANSIBLE_PLAYBOOK_BIN=/usr/local/bin/ansible-playbook
+EXPOSE 80
 
-# No CMD here; compose sets it per service
+# Compose overrides this per service; the API is the default.
+CMD ["/start.sh"]
