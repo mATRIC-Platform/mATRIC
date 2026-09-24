@@ -1,0 +1,4 @@
+# INFLUXDB_PASSWORD= is intentionally blank in the example file; the generic
+# rule reads the following line as its value. Recorded once for the initial
+# commit rather than allowlisting the file.
+3f2eb518e8d9f39761b221b8210d86cd55f92651:.env.example:generic-api-key:29
