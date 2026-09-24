@@ -24,15 +24,16 @@ def _resolve_playbooks_dir(logger: logging.Logger) -> str:
     Returns the first dir that exists; if none exist, returns the first candidate
     so error messages are predictable.
     """
-    env_dir = os.getenv("PLAYBOOKS_DIR")
     here = os.path.dirname(os.path.abspath(__file__))
-    candidates = [
-        env_dir,
+    candidates: list[str] = []
+    env_dir = os.getenv("PLAYBOOKS_DIR")
+    if env_dir:
+        candidates.append(env_dir)
+    candidates += [
         "/app/app/playbooks",
         "/app/playbooks",
         os.path.abspath(os.path.join(here, "..", "playbooks")),
     ]
-    candidates = [c for c in candidates if c]  # drop None
 
     for d in candidates:
         if os.path.isdir(d):
@@ -142,6 +143,8 @@ class EmulatorTaskSubscriberLinux:
 
             for emu in emulators:
                 ap_type = emu.get("access_point_type")
+                if not isinstance(ap_type, str):
+                    raise ValueError(f"Unsupported access point type: {ap_type!r}")
                 extra_vars = {
                     "job_number": job_number,
                     "access_point_type": ap_type,

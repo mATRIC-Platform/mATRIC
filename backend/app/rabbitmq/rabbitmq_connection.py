@@ -25,7 +25,7 @@ class RabbitMQConnectionManager:
         self.username = username
         self.password = password
         self.vhost = vhost
-        self.connection = None
+        self.connection: pika.BlockingConnection | None = None
         self.logger = logging.getLogger(__name__)
         logging.basicConfig(level=logging.INFO)
 

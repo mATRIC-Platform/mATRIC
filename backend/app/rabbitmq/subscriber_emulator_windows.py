@@ -35,16 +35,17 @@ class EmulatorTaskSubscriberWindows:
         logging.basicConfig(level=logging.INFO)
         self.logger = logging.getLogger(__name__)
 
-    def process_message(self, channel, method, properties, body):
+    def process_message(self, task_data: dict) -> None:
         """
-        Process the emulator spin-up task.
+        Process the emulator spin up task. The consumer has already decoded
+        the message and acknowledges it once this method returns.
         """
         try:
-            # Decode the message body
-            task_data = json.loads(body.decode("utf-8"))
             self.logger.info(f"Received message: {task_data}")
 
             job_number = task_data.get("job_number")
+            if not isinstance(job_number, str) or not job_number:
+                raise ValueError("Message carries no job_number")
             emulators = task_data.get("emulators", [])
 
             for emulator in emulators:
@@ -103,21 +104,15 @@ class EmulatorTaskSubscriberWindows:
                     }
                     send_callback(job_number, EMULATOR_CALLBACK_URL, [payload])
 
-            # Acknowledge the message
-            channel.basic_ack(delivery_tag=method.delivery_tag)
-
         except Exception as e:
             self.logger.error(f"Error processing task: {str(e)}")
             # Send failure callback
             payload = {
-                "job_number": task_data.get("job_number")
-                if "task_data" in locals()
-                else None,
+                "job_number": task_data.get("job_number"),
                 "status": "failed",
                 "error": str(e),
             }
             send_callback(payload["job_number"], EMULATOR_CALLBACK_URL, [payload])
-            channel.basic_ack(delivery_tag=method.delivery_tag)
 
     def get_playbook(self, access_point_type):
         """

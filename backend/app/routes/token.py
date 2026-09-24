@@ -3,7 +3,6 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from starlette.requests import Request
 
 from ..auth import auth_manager
 from ..config import settings
@@ -16,7 +15,6 @@ router = APIRouter()
 
 @router.post("/", response_model=Token, openapi_extra={"security": []})
 async def login(
-    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
     login_type: str = Query(
@@ -25,7 +23,6 @@ async def login(
 ):
     db_manager = DatabaseManager(db)
 
-    login_type = request.query_params.get("login_type")
     if not login_type:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Login type is required"

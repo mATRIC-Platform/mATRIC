@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import WebSocket
 
 
@@ -26,7 +28,9 @@ class WebSocketManager:
         """
         self.active_connections.pop(job_number, None)
 
-    async def send_message(self, job_number: str, message: dict) -> None:
+    async def send_message(
+        self, job_number: str, message: dict[str, Any] | list[Any]
+    ) -> None:
         """
         Send a JSON message to the websocket associated with job_number.
         If the socket is gone/closed, remove it.

@@ -58,6 +58,10 @@ class AgentDetailsSubscriber:
             job_number = message.get("job_number")
             task_type = message.get("task_type")
 
+            if not isinstance(job_number, str) or not job_number:
+                logger.error("Message carries no job_number; nothing to deliver")
+                return
+
             if task_type != "all_agents_details":
                 logger.error("Unsupported task type")
                 return
