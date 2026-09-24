@@ -1,0 +1,13 @@
+title = "mATRIC gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Test suites set passwords for accounts they create and then discard, so
+# the string literals they contain look like secrets to the generic rules
+# without being any. Everything outside the test folders is scanned in full.
+[allowlist]
+paths = [
+  '''^backend/tests/''',
+  '''^frontend/__tests__/''',
+]
