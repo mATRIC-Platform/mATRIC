@@ -1,0 +1,10 @@
+{
+  "name": "matric-documentation",
+  "version": "1.0.0",
+  "description": "Documentation for mATRIC, the Multi Access Technology Intelligent Controller",
+  "license": "BSD-3-Clause",
+  "private": true,
+  "dependencies": {
+    "@redocly/redoc": "*"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "base_url": "http://localhost:8888",
+  "websocket_base_url": "ws://localhost:8888",
+  "app_username": "app1",
+  "app_password": "",
+  "log_dir": "logs",
+  "websocket_timeout_seconds": 60,
+  "agent_id": "agent1",
+  "agent_start_time": "2025-11-19T00:00:00Z",
+  "agent_end_time": "2025-11-19T23:59:59Z",
+  "agent_command": "turn-on",
+  "send_command_path": "/api/v1/send_command"
+}

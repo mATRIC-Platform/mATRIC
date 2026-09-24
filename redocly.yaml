@@ -1,0 +1,8 @@
+extends:
+  - minimal
+
+rules:
+  security-defined: off
+
+reunite:
+  ignoreMarkdocErrors: true

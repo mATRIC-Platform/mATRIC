@@ -1,0 +1,111 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.routes import users, agent, third_party_apps, token, agent_update
+from app.routes.agent_details import router as agent_details_router  # Route for agent details
+from app.routes.agent_data import router as agent_data_router  # Route for agent data
+from app.routes.send_command import router as send_command_router  # Route for sending commands
+from app.routes.agent_data_callback import router as agent_data_callback_router  # Agent data callback route
+from app.routes.agent_details_callback import router as agent_details_callback_router  # Agent details callback route
+from app.routes.emulator_callback import router as emulator_callback_router  # Emulator callback route
+from app.routes import emulator
+from app.routes.metrics import router as metrics_router
+from app.config import settings
+from fastapi.openapi.utils import get_openapi
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+
+
+API_DESCRIPTION = """
+mATRIC unifies 5G, WiFi and LiFi under a single management framework. This API is
+the interface to the platform for three kinds of caller, each authenticating
+through the same token endpoint with its own login type.
+
+**Users** manage the platform. Administrators register agents and third party
+applications, and manage user accounts. Anyone may register through the public
+signup endpoint and receives a standard user role.
+
+**Agents** run on access points. Each agent authenticates, onboards itself with
+its configuration and geolocation, and then posts telemetry on a regular
+schedule.
+
+**Third party applications** consume the platform. They request the details of
+active agents, retrieve historical data for a chosen agent and time range, and
+send commands back to the network. Results and subscribed data streams return
+through callback endpoints identified by a job number.
+
+Every call except authentication and public registration requires a bearer
+token in the Authorization header.
+"""
+
+
+# The OpenAPI document lives under /api so that a deployment which routes only
+# /api, /docs and /redoc to the backend, as the Cloudflare tunnel does, serves
+# the API reference correctly. Swagger and ReDoc read the address from here.
+app = FastAPI(openapi_url="/api/v1/openapi.json")
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+    openapi_schema = get_openapi(
+        title="mATRIC API",
+        version="1.0.0",
+        summary="REST API for the Multi Access Technology Intelligent Controller",
+        description=API_DESCRIPTION,
+        routes=app.routes,
+        license_info={
+            "name": "BSD 3 Clause Licence",
+            "url": "https://github.com/mATRIC-Platform/mATRIC/blob/master/LICENSE",
+        },
+        contact={
+            "name": "Smart Internet Lab, University of Bristol",
+            "email": "info@matric.uk",
+            "url": "https://www.bristol.ac.uk/engineering/research/smart/",
+        },
+    )
+    openapi_schema["components"]["securitySchemes"] = {
+        "CallbackToken": {
+            "type": "apiKey",
+            "in": "header",
+            "name": "X-Callback-Token",
+            "description": "Shared secret presented by the platform's own subscribers when posting a result to a callback endpoint. Set as CALLBACK_TOKEN in the environment.",
+        },
+        "BearerAuth": {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT"
+        }
+    }
+    openapi_schema["security"] = [{"BearerAuth": []}]
+    app.openapi_schema = openapi_schema
+    return app.openapi_schema
+
+app.openapi = custom_openapi
+
+# Browser origins allowed to call the API come from BACKEND_CORS_ORIGINS as a
+# comma separated list. An empty setting allows none, which is correct when the
+# frontend is served from the same host as the API.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in settings.backend_cors_origins.split(",") if origin.strip()],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include the routers from the routes folder
+app.include_router(token.router, prefix="/api/v1/token", tags=["token"])
+app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
+app.include_router(agent.router, prefix="/api/v1/agents", tags=["agents"])
+app.include_router(third_party_apps.router, prefix="/api/v1/third_party_apps", tags=["third_party_apps"])
+app.include_router(agent_update.router, prefix="/api/v1/agent_update", tags=["agent_update"])
+app.include_router(agent_details_router, prefix="/api/v1/agent_details", tags=["agent_details"])
+app.include_router(agent_data_router, prefix="/api/v1/agent_data", tags=["agent_data"])
+app.include_router(send_command_router, prefix="/api/v1/send_command", tags=["send_command"])
+app.include_router(emulator.router, prefix="/api/v1/emulator", tags=["emulator"])
+app.include_router(metrics_router, prefix="/api/v1/metrics", tags=["metrics"])
+# Include the callback routers
+app.include_router(agent_data_callback_router, prefix="/api/v1/callback/agent_data", tags=["agent_data_callback"])
+app.include_router(agent_details_callback_router, prefix="/api/v1/callback/agent_details", tags=["agent_details_callback"])
+app.include_router(emulator_callback_router, prefix="/api/v1/callback/emulator", tags=["emulator_callback"])

@@ -1,0 +1,54 @@
+# Environment and secrets.
+.env
+frontend/.env
+*.env.local
+
+# Editor and IDE state
+.idea/
+.vscode/
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+/venv/
+/.venv/
+backend/.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Test and coverage output
+backend/htmlcov/
+backend/.coverage
+backend/coverage.xml
+frontend/coverage/
+frontend/coverage-output.txt
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Runtime output from the xApp and emulators
+backend/app/xapp/logs/
+backend/app/xapp/logs_nn/
+backend/app/xapp/*.log
+
+# Working copies and backups that belong to a machine, not the repository
+*.bak
+*.bak.*
+*.bak[0-9]*
+*.orig
+*.rej
+docker-compose.bak*.yml
+
+# Operating system noise
+.DS_Store
+Thumbs.db
+
+# Configuration for specific deployments, kept on the machine that uses it
+backend/app/xapp/xapp_app_NN.py
+backend/app/xapp/xapp_settings_nn.json
