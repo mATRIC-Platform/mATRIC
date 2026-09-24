@@ -5,10 +5,8 @@ from typing import Any
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
-# from .database_session import SessionLocal, Base
-from app.models import AgentCommand  # For conflict resolution
-
 from .dependencies import get_db
+from .models import AgentCommand
 from .models import Agents as AgentModel
 from .models import ThirdPartyApps as ThirdPartyAppModel
 from .models import User as UserModel
@@ -50,9 +48,9 @@ class DatabaseManager:
     def update_user(
         self,
         username: str,
-        password_hash: str = None,
-        roles: list = None,
-        is_active: bool = None,
+        password_hash: str | None = None,
+        roles: list[str] | None = None,
+        is_active: bool | None = None,
         renew: bool = False,
     ):
         user = self.get_user(username)
@@ -65,8 +63,6 @@ class DatabaseManager:
         if is_active is not None:
             user.is_active = is_active
         if renew:
-            from datetime import datetime, timezone
-
             user.created_at = datetime.now(timezone.utc)
         self.db.commit()
         self.db.refresh(user)
@@ -102,16 +98,12 @@ class DatabaseManager:
         self.db.refresh(new_agent)
         return new_agent
 
-    def update_agent(
-        self, ap_id: str, configuration: dict = None, supported_commands: list = None
-    ):
+    def update_agent(self, ap_id: str, configuration: dict[str, Any] | None = None):
         agent = self.get_agent(ap_id)
         if not agent:
             return None
         if configuration:
             agent.configuration = configuration
-        if supported_commands:
-            agent.supported_commands = supported_commands
         self.db.commit()
         self.db.refresh(agent)
         return agent
@@ -149,7 +141,10 @@ class DatabaseManager:
         return new_app
 
     def update_third_party_app(
-        self, app_name: str, api_key: str = None, permissions: dict = None
+        self,
+        app_name: str,
+        api_key: str | None = None,
+        permissions: dict[str, Any] | None = None,
     ):
         app = self.get_third_party_app(app_name)
         if not app:

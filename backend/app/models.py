@@ -1,79 +1,89 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
-from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, String
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, String
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-Base = declarative_base()
+
+class Base(DeclarativeBase):
+    pass
 
 
 # SQLAlchemy Models
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(
+    id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
         default=uuid.uuid4,
         unique=True,
         nullable=False,
     )
-    username = Column(String, unique=True, index=True, nullable=False)
-    password_hash = Column(String, nullable=False)
-    roles = Column(String, nullable=False)
-    first_name = Column(String, nullable=True)
-    last_name = Column(String, nullable=True)
-    phone = Column(String, nullable=True)
-    organisation = Column(String, nullable=True)
-    country = Column(String, nullable=True)
-    created_at = Column(DateTime(timezone=True), nullable=True, default=datetime.utcnow)
+    username: Mapped[str] = mapped_column(
+        String, unique=True, index=True, nullable=False
+    )
+    password_hash: Mapped[str] = mapped_column(String, nullable=False)
+    roles: Mapped[str] = mapped_column(String, nullable=False)
+    first_name: Mapped[str | None] = mapped_column(String, nullable=True)
+    last_name: Mapped[str | None] = mapped_column(String, nullable=True)
+    phone: Mapped[str | None] = mapped_column(String, nullable=True)
+    organisation: Mapped[str | None] = mapped_column(String, nullable=True)
+    country: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=datetime.utcnow
+    )
     # An administrator may disable an account without deleting it; nothing is
     # ever removed by expiry or by disabling, only the ability to log in.
-    is_active = Column(Boolean, nullable=False, default=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"<User(username={self.username}, roles={self.roles})>"
 
 
 class Agents(Base):
     __tablename__ = "agents"
 
-    id = Column(
+    id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
         default=uuid.uuid4,
         unique=True,
         nullable=False,
     )
-    ap_id = Column(String, unique=True, index=True, nullable=False)
-    password_hash = Column(String, nullable=False)
-    configuration = Column(JSON)
-    onboard = Column(Boolean, default=False)
-    emulator_started_at = Column(DateTime(timezone=True), nullable=True, index=True)
-    commands = relationship("AgentCommand", back_populates="agent")
+    ap_id: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String, nullable=False)
+    configuration: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    onboard: Mapped[bool] = mapped_column(Boolean, default=False, nullable=True)
+    emulator_started_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
+    commands: Mapped[list["AgentCommand"]] = relationship(back_populates="agent")
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"<Agent(ap_id={self.ap_id}, onboard={self.onboard})>"
 
 
 class ThirdPartyApps(Base):
     __tablename__ = "third_party_apps"
 
-    id = Column(
+    id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
         default=uuid.uuid4,
         unique=True,
         nullable=False,
     )
-    app_name = Column(String, unique=True, index=True, nullable=False)
-    api_key = Column(String, nullable=False)
-    permissions = Column(JSON, nullable=False)
+    app_name: Mapped[str] = mapped_column(
+        String, unique=True, index=True, nullable=False
+    )
+    api_key: Mapped[str] = mapped_column(String, nullable=False)
+    permissions: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"<ThirdPartyApp(app_name={self.app_name})>"
 
 
@@ -81,22 +91,24 @@ class ThirdPartyApps(Base):
 class AgentCommand(Base):
     __tablename__ = "commands"
 
-    id = Column(
+    id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
         default=uuid.uuid4,
         unique=True,
         nullable=False,
     )
-    agent_id = Column(
+    agent_id: Mapped[str] = mapped_column(
         String, ForeignKey("agents.ap_id"), nullable=False
-    )  # Foreign key to Agents table
-    command = Column(String, nullable=False)
-    timestamp = Column(DateTime, default=datetime.utcnow)
-    status = Column(String, nullable=False, default="pending")
-    agent = relationship("Agents", back_populates="commands")
+    )
+    command: Mapped[str] = mapped_column(String, nullable=False)
+    timestamp: Mapped[datetime | None] = mapped_column(
+        DateTime, default=datetime.utcnow, nullable=True
+    )
+    status: Mapped[str] = mapped_column(String, nullable=False, default="pending")
+    agent: Mapped["Agents"] = relationship(back_populates="commands")
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"<Command(agent_id={self.agent_id}, command={self.command}, timestamp={self.timestamp})>"
 
 
@@ -141,6 +153,8 @@ class PasswordChange(BaseModel):
 class UserPublic(BaseModel):
     """An account as the API describes it to its owner or an administrator."""
 
+    model_config = ConfigDict(from_attributes=True)
+
     username: str
     roles: str
     first_name: str | None = None
@@ -150,8 +164,6 @@ class UserPublic(BaseModel):
     country: str | None = None
     created_at: datetime | None = None
     is_active: bool = True
-
-    model_config = {"from_attributes": True}
 
 
 class PasswordRecoveryRequest(BaseModel):
@@ -192,12 +204,11 @@ class AgentUpdate(BaseModel):
 
 
 class Agent(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: uuid.UUID
     ap_id: str
     configuration: dict
-
-    class Config:
-        orm_mode = True
 
 
 class ThirdPartyAppCreate(BaseModel):
@@ -212,13 +223,12 @@ class ThirdPartyAppUpdate(BaseModel):
 
 
 class ThirdPartyApp(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: uuid.UUID
     app_name: str
     api_key: str
     permissions: dict
-
-    class Config:
-        orm_mode = True
 
 
 class Token(BaseModel):
@@ -228,21 +238,19 @@ class Token(BaseModel):
 
 
 class TokenData(BaseModel):
-    username: str | None = None
+    model_config = ConfigDict(from_attributes=True)
+
+    username: str
     roles: str
     scopes: list[str] = []
 
-    class Config:
-        orm_mode = True
-
 
 class AgentTokenData(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     ap_id: str
     onboard: bool
     scopes: list[str] = []
-
-    class Config:
-        orm_mode = True
 
 
 class CommandCreate(BaseModel):
@@ -251,14 +259,13 @@ class CommandCreate(BaseModel):
 
 
 class CommandResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: uuid.UUID
     agent_id: uuid.UUID
     command: str
     timestamp: datetime
     status: str
-
-    class Config:
-        orm_mode = True
 
 
 class EmulatorConfig(BaseModel):
@@ -273,11 +280,12 @@ class MultiEmulatorRequest(BaseModel):
     emulators: list[EmulatorConfig]
 
 
-# Emulator API request models (Pydantic v2)
+# Emulator API request models
 class EmulatorSpec(BaseModel):
     access_point_type: str = Field(..., pattern=r"^(5G|WiFi|LiFi)$")
     num_access_points: int = Field(..., gt=0, le=1000)
-    # Accepts place names (e.g. "Leeds") OR "lat,lon" strings. We’ll normalise to coordinates.
+    # Accepts place names such as "Leeds" or "lat,lon" strings, which are
+    # normalised to coordinates.
     locations: list[str]
     num_devices: int = Field(..., gt=0)
     duration: int = Field(..., gt=0)  # minutes
@@ -288,22 +296,10 @@ class EmulatorSpinupRequest(BaseModel):
 
     @field_validator("emulators")
     @classmethod
-    def not_empty(cls, v):
+    def not_empty(cls, v: list[EmulatorSpec]) -> list[EmulatorSpec]:
         if not v:
             raise ValueError("emulators must not be empty")
         return v
-
-
-# Keep the legacy orm_mode setup from Pydantic v1 (harmless warning in v2)
-for model in [
-    UserCreate,
-    UserUpdate,
-    AgentCreate,
-    AgentUpdate,
-    ThirdPartyAppCreate,
-    ThirdPartyAppUpdate,
-]:
-    model.Config = type("Config", (), {"orm_mode": True})
 
 
 class AgentSummary(BaseModel):

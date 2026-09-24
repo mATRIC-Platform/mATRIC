@@ -5,14 +5,10 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt import PyJWTError
 from passlib.context import CryptContext
-from sqlalchemy.orm import Session
 
 from .config import settings
 from .database import DatabaseManager, get_db_manager
-from .models import (  # Assuming these are in models.py
-    AgentTokenData,
-    TokenData,
-)
+from .models import AgentTokenData, TokenData
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
@@ -96,7 +92,7 @@ class AuthManager:
             payload = jwt.decode(
                 token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
             )
-            username: str = payload.get("sub")
+            username: str | None = payload.get("sub")
             if username is None:
                 raise credentials_exception
         except PyJWTError:
@@ -118,7 +114,7 @@ class AuthManager:
             payload = jwt.decode(
                 token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
             )
-            ap_id: str = payload.get("sub")
+            ap_id: str | None = payload.get("sub")
             if ap_id is None:
                 raise credentials_exception
         except PyJWTError:
@@ -143,7 +139,7 @@ class AuthManager:
             payload = jwt.decode(
                 token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
             )
-            app_name: str = payload.get("sub")
+            app_name: str | None = payload.get("sub")
             if app_name is None:
                 raise credentials_exception
         except PyJWTError:
@@ -153,9 +149,8 @@ class AuthManager:
             raise credentials_exception
         return app
 
-    # New unified authentication function
     def get_authenticated_user_or_app(
-        self, token: str = Depends(oauth2_scheme), db: Session = Depends(get_db_manager)
+        self, token: str, db_manager: DatabaseManager
     ) -> TokenData:
         """
         Unified authentication function that validates the token for both user and third-party app.
@@ -165,8 +160,8 @@ class AuthManager:
             payload = jwt.decode(
                 token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
             )
-            scope: str = payload.get("scope")
-            sub: str = payload.get("sub")
+            scope: str | None = payload.get("scope")
+            sub: str | None = payload.get("sub")
 
             # Check for valid structure
             if not sub or not scope:
@@ -177,11 +172,9 @@ class AuthManager:
 
             # Check if it's a user or third-party app based on scope
             if scope == "user":
-                return get_current_user(token, db)  # Validate as a user
+                return self.get_current_user(token, db_manager)
             elif scope == "third_party_app":
-                return get_current_third_party_app(
-                    token, db
-                )  # Validate as a third-party app
+                return self.get_current_third_party_app(token, db_manager)
             else:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
@@ -208,7 +201,7 @@ def get_current_user(
 # Dependency to get the current agent
 def get_current_agent(
     token: str = Depends(oauth2_scheme), db: DatabaseManager = Depends(get_db_manager)
-) -> TokenData:
+) -> AgentTokenData:
     return auth_manager.get_current_agent(token, db)
 
 

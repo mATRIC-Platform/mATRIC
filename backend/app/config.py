@@ -1,8 +1,10 @@
 from pydantic import EmailStr, field_validator
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
     app_name: str = "mATRIC"
     admin_email: EmailStr
 
@@ -68,14 +70,11 @@ class Settings(BaseSettings):
 
     # Rabbit MQ settings
     rabbitmq_host: str
-    rabbitmq_port: str
+    rabbitmq_port: int
     rabbitmq_vhost: str
     rabbitmq_queue: str
     rabbitmq_user: str
     rabbitmq_password: str
-
-    class Config:
-        env_file = ".env"
 
 
 settings = Settings()
