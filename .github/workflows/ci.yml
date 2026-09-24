@@ -15,7 +15,7 @@ on:
 # the Trivy image scan. Both start as reports so the workflow can land before
 # the findings are fixed; each is flipped to "true" once its findings are clear.
 env:
-  LINT_ENFORCED: "false"
+  LINT_ENFORCED: "true"
   SCAN_ENFORCED: "false"
   PYTHON_VERSION: "3.10"
   NODE_VERSION: "22"
