@@ -16,8 +16,8 @@ on:
 # the findings are fixed; each is flipped to "true" once its findings are clear.
 env:
   LINT_ENFORCED: "true"
-  SCAN_ENFORCED: "false"
-  PYTHON_VERSION: "3.10"
+  SCAN_ENFORCED: "true"
+  PYTHON_VERSION: "3.12"
   NODE_VERSION: "22"
 
 permissions:
@@ -246,7 +246,7 @@ jobs:
 
       # The smoke test needs values where the example file leaves blanks.
       # Each is generated on the runner for this run only, the same way the
-      # example file tells a deployer to generate them and is registered
+      # example file tells a deployer to generate them, and is registered
       # with the log masker so it cannot appear in any output, including
       # the container logs printed on failure. It is written first so that
       # the cleanup steps can always read it.

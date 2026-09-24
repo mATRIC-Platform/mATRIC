@@ -1,12 +1,39 @@
-FROM python:3.12-slim
+# Stage 0, the builder, installs the dependencies into a virtual environment.
+# Poetry and the compiler toolchain exist only here.
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    VIRTUAL_ENV=/opt/venv \
+    PATH=/opt/venv/bin:$PATH \
+    POETRY_VIRTUALENVS_CREATE=false
+
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN python -m venv /opt/venv \
+ && pip install --no-cache-dir "poetry==2.3.3"
 
 WORKDIR /app/
+COPY ./pyproject.toml ./poetry.lock* /app/
+
+# INSTALL_DEV=true also installs the development dependencies
+ARG INSTALL_DEV=false
+RUN if [ "$INSTALL_DEV" = "true" ]; then poetry install --no-root; else poetry install --no-root --only main; fi \
+ && pip install --no-cache-dir "ansible==9.*" \
+ && pip uninstall -y poetry poetry-core \
+ && rm -rf /root/.cache
+
+
+# Stage 1, the runtime, carries the virtual environment and the application.
+FROM python:3.12-slim
 
 ENV PYTHONPATH=/app \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    POETRY_VIRTUALENVS_CREATE=false \
-    ANSIBLE_PLAYBOOK_BIN=/usr/local/bin/ansible-playbook
+    VIRTUAL_ENV=/opt/venv \
+    PATH=/opt/venv/bin:$PATH \
+    ANSIBLE_PLAYBOOK_BIN=/opt/venv/bin/ansible-playbook
 
 # Runtime tools: the Postgres client library, and what Ansible needs to reach
 # the emulated hosts.
@@ -14,21 +41,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl git libpq5 openssh-client sshpass \
  && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir "poetry==2.1.3"
+COPY --from=builder /opt/venv /opt/venv
 
-COPY ./pyproject.toml ./poetry.lock* /app/
+# Playbooks name /usr/bin/python3 as their interpreter, so it is the
+# environment's interpreter and sees the same packages as the application.
+RUN ln -sf /opt/venv/bin/python3 /usr/bin/python3
 
-# INSTALL_DEV=true also installs the development dependencies
-ARG INSTALL_DEV=false
-
-# The compiler toolchain is present only while the dependencies install, so
-# that any package without a prebuilt wheel can build, and is removed again
-# in the same layer so the image does not carry it.
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev \
- && if [ "$INSTALL_DEV" = "true" ]; then poetry install --no-root; else poetry install --no-root --only main; fi \
- && pip install --no-cache-dir "ansible==9.*" \
- && apt-get purge -y --auto-remove build-essential libpq-dev \
- && rm -rf /var/lib/apt/lists/* /root/.cache
+WORKDIR /app/
 
 # Application files
 COPY ./scripts/ /app/
