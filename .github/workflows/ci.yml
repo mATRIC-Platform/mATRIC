@@ -296,6 +296,10 @@ jobs:
       - name: Drop the local build cache
         run: docker buildx prune -af > /dev/null
 
+      # The Ansible collections bundled with the ansible package carry example
+      # keys and certificates in their documentation, which the secret
+      # detector reports as leaks; that directory is skipped and the rest of
+      # the image is scanned for both vulnerabilities and secrets.
       - name: Scan the backend image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -303,6 +307,7 @@ jobs:
           format: table
           severity: CRITICAL,HIGH
           ignore-unfixed: true
+          skip-dirs: /opt/venv/lib/python3.12/site-packages/ansible_collections
           exit-code: ${{ env.SCAN_ENFORCED == 'true' && '1' || '0' }}
 
       - name: Scan the frontend image
