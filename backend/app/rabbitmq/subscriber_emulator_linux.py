@@ -131,7 +131,7 @@ class EmulatorTaskSubscriberLinux:
             if not isinstance(payload, dict):
                 payload = json.loads(
                     payload.decode("utf-8")
-                    if isinstance(payload, (bytes, bytearray))
+                    if isinstance(payload, bytes | bytearray)
                     else payload
                 )
 

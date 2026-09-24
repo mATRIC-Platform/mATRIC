@@ -91,7 +91,6 @@ async def login(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid login type"
         )
 
-    expires_in = int(access_token_expires.total_seconds())
     return {
         "access_token": access_token,
         "token_type": "bearer",

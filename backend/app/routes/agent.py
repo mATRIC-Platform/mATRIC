@@ -31,12 +31,8 @@ async def create_agent(
     return new_agent
 
 
-@router.get("/{ap_id}", response_model=Agent)
-async def get_agent(
-    ap_id: str,
-    db: Session = Depends(get_db),
-    current_user: TokenData = Depends(get_current_user),
-):
+@router.get("/{ap_id}", response_model=Agent, dependencies=[Depends(get_current_user)])
+async def get_agent(ap_id: str, db: Session = Depends(get_db)):
     db_manager = DatabaseManager(db)
     agent = db_manager.get_agent(ap_id)
     if not agent:

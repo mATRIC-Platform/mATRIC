@@ -84,7 +84,7 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 
 
 @compiles(UUID, "sqlite")
-def _compile_uuid_for_sqlite(type_, compiler, **kw):
+def _compile_uuid_for_sqlite(_type, _compiler, **_kw):
     """Render PostgreSQL UUID columns as text when the dialect is SQLite."""
     return "CHAR(36)"
 

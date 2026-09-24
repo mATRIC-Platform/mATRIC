@@ -55,7 +55,7 @@ class RabbitMQConsumer:
         :param callback: A function that processes each received message.
         """
 
-        def wrapped_callback(ch, method, properties, body):
+        def wrapped_callback(ch, method, _properties, body):
             try:
                 message = json.loads(body)
                 logging.info(f"Received message: {message}")

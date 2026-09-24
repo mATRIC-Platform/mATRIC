@@ -6,7 +6,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.auth import get_authenticated_user_or_app  # Unified authentication dependency
+from app.auth import get_authenticated_user_or_app
 from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
 
 logger = logging.getLogger(__name__)
@@ -16,13 +16,10 @@ router = APIRouter()
 publisher = RabbitMQPublisher()
 
 
-@router.post("/request_agent_data")
-async def request_agent_data(
-    agent_id: str,
-    start_time: datetime,
-    end_time: datetime,
-    authenticated_entity=Depends(get_authenticated_user_or_app),
-):
+@router.post(
+    "/request_agent_data", dependencies=[Depends(get_authenticated_user_or_app)]
+)
+async def request_agent_data(agent_id: str, start_time: datetime, end_time: datetime):
     """
     Endpoint to request agent data for a specific period.
     Both authenticated agents and users can request agent data.

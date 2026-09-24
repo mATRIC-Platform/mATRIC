@@ -5,7 +5,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.auth import get_authenticated_user_or_app  # Unified authentication
+from app.auth import get_authenticated_user_or_app
 from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
 
 router = APIRouter()
@@ -18,10 +18,11 @@ logging.basicConfig(level=logging.INFO)
 rabbitmq_publisher = RabbitMQPublisher()
 
 
-@router.post("/request_all_agents_details")
-async def request_all_agents_details(
-    authenticated_entity=Depends(get_authenticated_user_or_app),
-):
+@router.post(
+    "/request_all_agents_details",
+    dependencies=[Depends(get_authenticated_user_or_app)],
+)
+async def request_all_agents_details():
     """
     Endpoint to request details for all agents.
     Only authenticated users and third-party apps can access this.

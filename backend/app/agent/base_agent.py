@@ -41,20 +41,10 @@ class BaseAgent:
         try:
             if self.token_expiry is None:
                 self.authenticate()
+                return
 
             time_remaining = (self.token_expiry - datetime.utcnow()).total_seconds()
-            if (
-                self.token_expiry
-                and (self.token_expiry - datetime.utcnow()).total_seconds()
-                < self.token_refresh_threshold
-            ):
-                self.authenticate()
-
-            if (
-                self.token_expiry
-                and (self.token_expiry - datetime.utcnow()).total_seconds()
-                < settings.token_refresh_threshold
-            ):
+            if time_remaining < self.token_refresh_threshold:
                 self.authenticate()
         except Exception as e:
             logger.warning("Agent operation failed: %s", e)

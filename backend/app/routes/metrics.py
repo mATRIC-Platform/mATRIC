@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app.auth import TokenData, get_current_user
+from app.auth import get_current_user
 
 # Project imports
 from app.dependencies import get_db
@@ -103,11 +103,8 @@ def _get_agent_data_via_reader(
 # ---------------- Endpoints ----------------
 
 
-@router.get("/agent_details")
-def agent_details(
-    db: Session = Depends(get_db),
-    current_user: TokenData = Depends(get_current_user),
-):
+@router.get("/agent_details", dependencies=[Depends(get_current_user)])
+def agent_details(db: Session = Depends(get_db)):
     """
     Return agents directly from the database with these fields:
     id, ap_id, configuration, onboard.
@@ -131,7 +128,7 @@ def agent_details(
         raise HTTPException(status_code=500, detail="The metrics query failed") from e
 
 
-@router.get("/agent_data")
+@router.get("/agent_data", dependencies=[Depends(get_current_user)])
 def get_agent_data(
     agent: str = Query(
         ...,
@@ -140,8 +137,6 @@ def get_agent_data(
     window: str | int = Query(
         5, description="Window size, for example 1, 5, 10 (minutes) or '1h'"
     ),
-    db: Session = Depends(get_db),
-    current_user: TokenData = Depends(get_current_user),
 ):
     """
     Pull time series for one agent using your exact InfluxDB reader (JWT required).
@@ -230,7 +225,7 @@ def _group_points_by_metric(
 # ---------------- New multi metric endpoint ----------------
 
 
-@router.get("/agent_multi_metric_data")
+@router.get("/agent_multi_metric_data", dependencies=[Depends(get_current_user)])
 def get_agent_multi_metric_data(
     agent: str = Query(
         ...,
@@ -248,8 +243,6 @@ def get_agent_multi_metric_data(
         5,
         description="Window size, for example 1, 5, 10 (minutes) or '1h'",
     ),
-    db: Session = Depends(get_db),
-    current_user: TokenData = Depends(get_current_user),
 ):
     """
     Return time series for **multiple metrics** for a given agent over the same time window.
@@ -336,7 +329,7 @@ def _get_agent_metric_names(ap_id: str, start: datetime, stop: datetime) -> list
     return sorted(names)
 
 
-@router.get("/agent_metrics")
+@router.get("/agent_metrics", dependencies=[Depends(get_current_user)])
 def list_agent_metrics(
     agent: str = Query(
         ...,
@@ -346,8 +339,6 @@ def list_agent_metrics(
         5,
         description="Window size for discovering metrics, e.g. 1, 5, 10 (minutes) or '1h'",
     ),
-    db: Session = Depends(get_db),
-    current_user: TokenData = Depends(get_current_user),
 ):
     """
     Return the list of metric names (Influx 'field' values) available for this agent

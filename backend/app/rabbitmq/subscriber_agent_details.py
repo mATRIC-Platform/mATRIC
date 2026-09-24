@@ -1,18 +1,10 @@
-# /rabbitmq/subscriber_agent_details.py
-
-from dotenv import load_dotenv
-
-# Load environment variables from .env file
-load_dotenv()
-
+# app/rabbitmq/subscriber_agent_details.py
 import logging
 
 from app.database import DatabaseManager
 from app.database_session import SessionLocal
 from app.rabbitmq.consumer import RabbitMQConsumer
-from app.utils.http_callback import (
-    send_callback,  # <-- use your shared HTTP callback helper
-)
+from app.utils.http_callback import send_callback
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)

@@ -4,11 +4,9 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.auth import get_authenticated_user_or_app
-from app.database import get_db_manager  # Get DatabaseManager dependency
+from app.database import get_db_manager
 from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
-from app.utils.conflict_resolution_layer import (
-    ConflictResolutionLayer,  # Conflict resolution layer
-)
+from app.utils.conflict_resolution_layer import ConflictResolutionLayer
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -20,12 +18,9 @@ conflict_layer = ConflictResolutionLayer()
 publisher = RabbitMQPublisher()
 
 
-@router.post("")
+@router.post("", dependencies=[Depends(get_authenticated_user_or_app)])
 async def send_command_to_agent(
-    agent_id: str,
-    command: str,
-    db_manager=Depends(get_db_manager),
-    caller=Depends(get_authenticated_user_or_app),
+    agent_id: str, command: str, db_manager=Depends(get_db_manager)
 ):
     """
     Endpoint to send a command to a specific agent.

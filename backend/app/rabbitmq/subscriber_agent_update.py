@@ -1,16 +1,9 @@
-# /rabbitmq/subscriber_agent_update_linux.py
-
-from dotenv import load_dotenv
-
-# Load environment variables from .env file
-load_dotenv()
+# app/rabbitmq/subscriber_agent_update.py
+import json
 import logging
 
 from app.rabbitmq.consumer import RabbitMQConsumer
 from app.utils.influxdb_writer import InfluxDBWriter
-
-# Load environment variables from .env file
-load_dotenv()
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -38,8 +31,6 @@ class AgentUpdateSubscriber:
 
             # If payload is a string, deserialize it to a dictionary
             if isinstance(payload, str):
-                import json
-
                 payload = json.loads(payload)
 
             # Construct the measurement name dynamically

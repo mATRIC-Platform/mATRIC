@@ -250,12 +250,10 @@ async def change_password_me(
     return {"message": "Password updated"}
 
 
-@router.get("/{username}", response_model=UserPublic)
-async def get_user(
-    username: str,
-    db: Session = Depends(get_db),
-    current_user: TokenData = Depends(get_current_user),
-):
+@router.get(
+    "/{username}", response_model=UserPublic, dependencies=[Depends(get_current_user)]
+)
+async def get_user(username: str, db: Session = Depends(get_db)):
     db_manager = DatabaseManager(db)
     user = db_manager.get_user(username)
     if not user:

@@ -3,14 +3,10 @@
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 
 from app.auth import get_current_agent
-from app.dependencies import get_db
 from app.models import AgentTokenData
-from app.rabbitmq.rabbitmq_publisher import (
-    RabbitMQPublisher,  # Import RabbitMQPublisher
-)
+from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -21,9 +17,7 @@ rabbitmq_publisher = RabbitMQPublisher()
 
 @router.post("/update", response_model=dict)
 async def update_agent(
-    data: dict,
-    db: Session = Depends(get_db),
-    current_agent: AgentTokenData = Depends(get_current_agent),
+    data: dict, current_agent: AgentTokenData = Depends(get_current_agent)
 ):
     """
     Endpoint to handle agent updates.
