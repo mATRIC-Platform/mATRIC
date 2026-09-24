@@ -24,6 +24,7 @@ import string
 import sys
 import time
 from datetime import datetime, timedelta
+from typing import Any
 
 import requests
 
@@ -159,7 +160,7 @@ def run(
         }
 
         payload = build_5g_payload(ap_id, lat, lon, devices)
-        body = {"ap_id": ap_id, "payload": payload}
+        body: dict[str, Any] = {"ap_id": ap_id, "payload": payload}
 
         _log("tick: payload built")
 

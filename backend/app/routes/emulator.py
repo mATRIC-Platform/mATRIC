@@ -4,6 +4,7 @@ import os
 import re
 import uuid
 from typing import Any
+from urllib.parse import quote
 
 import requests
 from fastapi import APIRouter, Depends, HTTPException
@@ -56,8 +57,8 @@ def geocode_place(name_or_pair: str) -> tuple[float, float, str]:
             detail="Geocoding requires MAPBOX token (MAPBOX_TOKEN / VITE_MAPBOX_TOKEN).",
         )
 
-    url = _MAPBOX_GEOCODE_URL.format(q=requests.utils.quote(name_or_pair))
-    params = {"access_token": token, "limit": 1}
+    url = _MAPBOX_GEOCODE_URL.format(q=quote(name_or_pair))
+    params: dict[str, str | int] = {"access_token": token, "limit": 1}
     try:
         resp = requests.get(url, params=params, timeout=8)
         resp.raise_for_status()
@@ -109,14 +110,17 @@ async def spinup_emulators(
         # Create emulator agents (one per requested AP), cycle locations if needed
         agents_for_emulator: list[dict[str, Any]] = []
         for i in range(emu.num_access_points):
-            loc = normalised_locations[i % len(normalised_locations)]
-            base_name = _slugify_name(loc["name"])
+            location = normalised_locations[i % len(normalised_locations)]
+            base_name = _slugify_name(location["name"])
             ap_id = f"Emu-{base_name}-{_short_id()}"
             password_plain = uuid.uuid4().hex  # random strong secret
             password_hash = auth_manager.hash_password(password_plain)
 
             configuration = {
-                "geolocation": {"lat": str(loc["lat"]), "lon": str(loc["lon"])},
+                "geolocation": {
+                    "lat": str(location["lat"]),
+                    "lon": str(location["lon"]),
+                },
                 "access_point_type": emu.access_point_type,
                 "job_number": job_number,
                 "emulator": True,
@@ -135,9 +139,9 @@ async def spinup_emulators(
                     "ap_id": ap_id,
                     "password": password_plain,
                     "location": {
-                        "lat": loc["lat"],
-                        "lon": loc["lon"],
-                        "name": loc["name"],
+                        "lat": location["lat"],
+                        "lon": location["lon"],
+                        "name": location["name"],
                     },
                 }
             )
