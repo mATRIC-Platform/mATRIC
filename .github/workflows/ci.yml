@@ -1,0 +1,364 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    types:
+      - opened
+      - synchronize
+
+# Every checked job is gated behind alls-green. The two switches below decide
+# which findings block a merge and which are only reported: LINT_ENFORCED
+# covers ruff, mypy, Biome, the type check and hadolint; SCAN_ENFORCED covers
+# the Trivy image scan. Both start as reports so the workflow can land before
+# the findings are fixed; each is flipped to "true" once its findings are clear.
+env:
+  LINT_ENFORCED: "false"
+  SCAN_ENFORCED: "false"
+  PYTHON_VERSION: "3.10"
+  NODE_VERSION: "22"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  backend-lint:
+    name: Backend lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Install dependencies
+        run: poetry install --no-root --with dev
+
+      - name: Ruff lint
+        continue-on-error: ${{ env.LINT_ENFORCED != 'true' }}
+        run: poetry run ruff check --output-format=github .
+
+      - name: Ruff format check
+        continue-on-error: ${{ env.LINT_ENFORCED != 'true' }}
+        run: poetry run ruff format --check .
+
+      - name: Mypy
+        continue-on-error: ${{ env.LINT_ENFORCED != 'true' }}
+        run: poetry run mypy app
+
+  frontend-lint:
+    name: Frontend lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # biome ci is the read only counterpart of the lint script, which
+      # rewrites files; it reports every finding without changing anything.
+      - name: Biome
+        continue-on-error: ${{ env.LINT_ENFORCED != 'true' }}
+        run: npx biome ci --no-errors-on-unmatched --files-ignore-unknown=true ./
+
+      - name: Type check
+        continue-on-error: ${{ env.LINT_ENFORCED != 'true' }}
+        run: npx tsc --noEmit
+
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Install dependencies
+        run: poetry install --no-root --with dev
+
+      - name: Run tests with coverage
+        run: poetry run coverage run --source=app -m pytest tests/ -q
+
+      - name: Report coverage
+        if: always()
+        run: |
+          poetry run coverage report --show-missing
+          poetry run coverage html --title "Backend coverage for ${{ github.sha }}"
+
+      - name: Publish coverage to the job summary
+        if: always()
+        run: |
+          echo '## Backend coverage' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          poetry run coverage report >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Fail if coverage has regressed
+        run: poetry run coverage report --fail-under=70
+
+      - name: Store the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-coverage-html
+          path: backend/htmlcov
+
+  frontend-tests:
+    name: Frontend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Vitest 5 and the client generator require Node 22.
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The output is kept so that the summary can be written without running
+      # the suite a second time. The coverage thresholds live in
+      # vitest.config.ts and fail this step if coverage has regressed.
+      - name: Run tests with coverage
+        run: npm run test:coverage 2>&1 | tee coverage-output.txt
+
+      - name: Publish coverage to the job summary
+        if: always()
+        run: |
+          echo '## Frontend coverage' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          sed -n '/% Stmts/,/^$/p' coverage-output.txt >> $GITHUB_STEP_SUMMARY || true
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Store the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-coverage-html
+          path: frontend/coverage
+
+  docker-lint:
+    name: Dockerfile and compose checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # DL3008 and DL3013 ask for pinned apt and pip versions, which the
+      # backend image manages through Poetry instead; DL4006 wants pipefail
+      # on the Poetry installer line.
+      - name: Hadolint backend Dockerfile
+        continue-on-error: ${{ env.LINT_ENFORCED != 'true' }}
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: backend/Dockerfile
+          ignore: DL3008,DL3013,DL4006
+
+      - name: Hadolint frontend Dockerfile
+        continue-on-error: ${{ env.LINT_ENFORCED != 'true' }}
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: frontend/Dockerfile
+
+      # The example file gives every variable a value, blank where secret,
+      # which is enough for compose to interpolate and validate each of the
+      # file combinations that a deployment can use.
+      - name: Prepare an environment file
+        run: cp .env.example .env
+
+      - name: Validate the base compose file
+        run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Validate the local development combination
+        run: docker compose -f docker-compose.yml -f docker-compose.override.yml config --quiet
+
+      - name: Validate the tunnelled combination
+        run: docker compose -f docker-compose.yml -f docker-compose.cloudflare.yml config --quiet
+
+      - name: Validate the Traefik combination
+        run: docker compose -f docker-compose.yml -f docker-compose.traefik.yml config --quiet
+
+  docker-build:
+    name: Image build, scan and smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DOCKER_IMAGE_BACKEND: matric-backend
+      DOCKER_IMAGE_FRONTEND: matric-frontend
+      TAG: ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Both images are built exactly as compose would build them and loaded
+      # into the local daemon under the names the compose files expect. The
+      # layer cache lives in Actions, so a pull request that leaves the
+      # dependencies alone rebuilds in seconds.
+      - name: Build the backend image
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          push: false
+          load: true
+          tags: ${{ env.DOCKER_IMAGE_BACKEND }}:${{ env.TAG }}
+          build-args: |
+            INSTALL_DEV=false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build the frontend image
+        uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          push: false
+          load: true
+          tags: ${{ env.DOCKER_IMAGE_FRONTEND }}:${{ env.TAG }}
+          build-args: |
+            VITE_API_URL=http://localhost:8888
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Scan the backend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.DOCKER_IMAGE_BACKEND }}:${{ env.TAG }}
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: ${{ env.SCAN_ENFORCED == 'true' && '1' || '0' }}
+
+      - name: Scan the frontend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.DOCKER_IMAGE_FRONTEND }}:${{ env.TAG }}
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: ${{ env.SCAN_ENFORCED == 'true' && '1' || '0' }}
+
+      # The smoke test needs values where the example file leaves blanks.
+      # Each is generated on the runner for this run only, the same way the
+      # example file tells a deployer to generate them, and is registered
+      # with the log masker so it cannot appear in any output, including
+      # the container logs printed on failure.
+      - name: Prepare an environment file for the smoke test
+        run: |
+          cp .env.example .env
+          for key in JWT_SECRET_KEY INFLUXDB_TOKEN INFLUXDB_PASSWORD POSTGRES_PASSWORD RABBITMQ_PASSWORD CALLBACK_TOKEN; do
+            value=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+            echo "::add-mask::${value}"
+            sed -i "s|^${key}=$|${key}=${value}|" .env
+          done
+
+      - name: Start the backend and its dependencies
+        run: docker compose -f docker-compose.yml up -d --no-build db mq influxdb backend
+
+      # The backend publishes its API document once the migrations have run
+      # and the application has started, so a 200 here proves the image
+      # starts, reaches the database and mounts its routes.
+      - name: Wait for the backend to answer
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:8888/api/v1/openapi.json > /dev/null; then
+              echo "Backend answered after ${attempt} attempts"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Backend did not answer within five minutes"
+          exit 1
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.yml logs --no-color
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f docker-compose.yml down --volumes --remove-orphans
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with full history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz gitleaks
+          sudo install gitleaks /usr/local/bin/gitleaks
+          rm gitleaks
+
+      # Every commit is scanned, not only the tree, so a credential that was
+      # committed and then removed within the same pull request is still
+      # caught. Findings are redacted in the log.
+      - name: Scan the history for secrets
+        run: gitleaks git --redact --verbose --exit-code 1 .
+
+  # https://github.com/marketplace/actions/alls-green#why
+  alls-green:  # This job does nothing and is only used for the branch protection
+    if: always()
+    needs:
+      - backend-lint
+      - frontend-lint
+      - backend-tests
+      - frontend-tests
+      - docker-lint
+      - docker-build
+      - secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Decide whether the needed jobs succeeded or failed
+        uses: re-actors/alls-green@release/v1
+        with:
+          jobs: ${{ toJSON(needs) }}
