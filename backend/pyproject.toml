@@ -20,7 +20,7 @@ gunicorn = "^22.0.0"
 jinja2 = "^3.1.4"
 alembic = "^1.12.1"
 httpx = "^0.28"
-psycopg2 = {extras = ["binary"], version = "^2.9.10"}
+psycopg2 = {extras = ["binary"], version = "^2.9.13"}
 # Pin bcrypt until passlib supports the latest
 bcrypt = "4.0.1"
 pydantic-settings = "^2.2.1"
