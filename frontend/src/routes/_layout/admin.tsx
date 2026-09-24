@@ -38,8 +38,11 @@ const MembersTableBody = () => {
     <Tbody>
       {users.map((user) => (
         <Tr key={user.username}>
-          <Td color={!user.first_name && !user.last_name ? "ui.dim" : "inherit"}>
-            {[user.first_name, user.last_name].filter(Boolean).join(" ") || "Not given"}
+          <Td
+            color={!user.first_name && !user.last_name ? "ui.dim" : "inherit"}
+          >
+            {[user.first_name, user.last_name].filter(Boolean).join(" ") ||
+              "Not given"}
             {currentUser?.username === user.username && (
               <Badge ml="1" colorScheme="teal">
                 You
@@ -47,7 +50,9 @@ const MembersTableBody = () => {
             )}
           </Td>
           <Td>{user.username}</Td>
-          <Td>{(user.roles ?? "").includes("admin") ? "Administrator" : "User"}</Td>
+          <Td>
+            {(user.roles ?? "").includes("admin") ? "Administrator" : "User"}
+          </Td>
           <Td>
             <Flex gap={2}>
               <Box

@@ -34,14 +34,14 @@ import string
 import sys
 import time
 from datetime import datetime, timedelta
-from typing import List
+from typing import Any
 
 import requests
 
 TOKEN_URL = os.getenv("TOKEN_URL", "http://backend/api/v1/token/?login_type=agent")
-POST_URL  = os.getenv("POST_URL",  "http://backend/api/v1/agent_update/update")
+POST_URL = os.getenv("POST_URL", "http://backend/api/v1/agent_update/update")
 
-PUBLISH_INTERVAL  = 5   # seconds
+PUBLISH_INTERVAL = 5  # seconds
 REFRESH_THRESHOLD = 30  # seconds left -> refresh/re-login
 
 
@@ -82,7 +82,10 @@ def _ensure_token(tokens: dict, ap_id: str, password: str, token_url: str) -> di
     if (tokens["expires_at"] - datetime.utcnow()).total_seconds() <= REFRESH_THRESHOLD:
         if tokens.get("refresh_token"):
             try:
-                data = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"]}
+                data = {
+                    "grant_type": "refresh_token",
+                    "refresh_token": tokens["refresh_token"],
+                }
                 headers = {"Content-Type": "application/x-www-form-urlencoded"}
                 r = requests.post(token_url, data=data, headers=headers, timeout=10)
                 r.raise_for_status()
@@ -93,7 +96,9 @@ def _ensure_token(tokens: dict, ap_id: str, password: str, token_url: str) -> di
                     return {
                         "access_token": acc,
                         "token_type": tok.get("token_type", "bearer"),
-                        "refresh_token": tok.get("refresh_token", tokens["refresh_token"]),
+                        "refresh_token": tok.get(
+                            "refresh_token", tokens["refresh_token"]
+                        ),
                         "expires_at": datetime.utcnow() + timedelta(seconds=expires_in),
                     }
             except Exception:
@@ -111,13 +116,16 @@ _STATIONS = [
     "5c:ad:cf:1b:44:8a",
 ]
 
+
 def _ri(a: int, b: int) -> int:
     return random.randint(a, b)
+
 
 def _random_mac() -> str:
     return ":".join("".join(random.choices("0123456789abcdef", k=2)) for _ in range(6))
 
-def _pick_macs(devices: int) -> List[str]:
+
+def _pick_macs(devices: int) -> list[str]:
     """Return exactly `devices` MAC addresses."""
     if devices <= len(_STATIONS):
         return random.sample(_STATIONS, k=max(1, devices))
@@ -127,8 +135,9 @@ def _pick_macs(devices: int) -> List[str]:
         macs.append(_random_mac())
     return macs[:devices]
 
+
 def build_wifi_payload(ap_id: str, lat: float, lon: float, devices: int) -> dict:
-    macs: List[str] = _pick_macs(max(1, devices))
+    macs: list[str] = _pick_macs(max(1, devices))
 
     # Flatten into station1..stationN : "<MAC>"
     stations_flat = {f"station{i+1}": mac for i, mac in enumerate(macs)}
@@ -150,8 +159,16 @@ def build_wifi_payload(ap_id: str, lat: float, lon: float, devices: int) -> dict
 
 
 # ---------- MAIN ----------
-def run(ap_id: str, password: str, lat: float, lon: float, devices: int,
-        duration_minutes: int, token_url: str, post_url: str) -> None:
+def run(
+    ap_id: str,
+    password: str,
+    lat: float,
+    lon: float,
+    devices: int,
+    duration_minutes: int,
+    token_url: str,
+    post_url: str,
+) -> None:
     _log(f"TOKEN_URL: {token_url}")
     _log(f"POST_URL:  {post_url}")
 
@@ -172,7 +189,7 @@ def run(ap_id: str, password: str, lat: float, lon: float, devices: int,
         }
 
         payload = build_wifi_payload(ap_id, lat, lon, devices)
-        body = {"ap_id": ap_id, "payload": payload}
+        body: dict[str, Any] = {"ap_id": ap_id, "payload": payload}
 
         _log("tick: payload built")
 
@@ -213,7 +230,7 @@ def main():
     args = parser.parse_args()
 
     token_url = (args.token_url or TOKEN_URL).strip()
-    post_url  = (args.post_url  or POST_URL).strip()
+    post_url = (args.post_url or POST_URL).strip()
 
     run(
         ap_id=args.ap_id,

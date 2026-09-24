@@ -1,7 +1,7 @@
-import React from "react";
 import {
   Button,
   Flex,
+  HStack,
   Heading,
   Image,
   Modal,
@@ -15,16 +15,20 @@ import {
   Text,
   useBreakpointValue,
   useDisclosure,
-  HStack,
-} from "@chakra-ui/react";
-import Multistep from "./index";
+} from "@chakra-ui/react"
+import type React from "react"
+import Multistep from "./index"
 
 const SplitScreen: React.FC = () => {
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const underlineHeight = useBreakpointValue({ base: "20%", md: "30%" });
+  const { isOpen, onOpen, onClose } = useDisclosure()
+  const underlineHeight = useBreakpointValue({ base: "20%", md: "30%" })
 
   return (
-    <Stack minH="100vh" direction={{ base: "column", md: "row" }} bgColor="white">
+    <Stack
+      minH="100vh"
+      direction={{ base: "column", md: "row" }}
+      bgColor="white"
+    >
       <Flex p={8} flex={1} align="center" justify="center">
         <Stack spacing={6} w="full" maxW="lg">
           <Heading fontSize={{ base: "3xl", md: "4xl", lg: "5xl" }}>
@@ -50,7 +54,8 @@ const SplitScreen: React.FC = () => {
           </Heading>
 
           <Text fontSize={{ base: "md", lg: "lg" }} color="gray.500">
-            Test your experiments with our emulator against real-world scenarios.
+            Test your experiments with our emulator against real-world
+            scenarios.
           </Text>
 
           <HStack spacing={4}>
@@ -75,7 +80,13 @@ const SplitScreen: React.FC = () => {
         />
       </Flex>
 
-      <Modal isOpen={isOpen} onClose={onClose} size="xl" isCentered scrollBehavior="inside">
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        size="xl"
+        isCentered
+        scrollBehavior="inside"
+      >
         <ModalOverlay />
         <ModalContent>
           <ModalHeader>Select Options</ModalHeader>
@@ -91,7 +102,7 @@ const SplitScreen: React.FC = () => {
         </ModalContent>
       </Modal>
     </Stack>
-  );
-};
+  )
+}
 
-export default SplitScreen;
+export default SplitScreen

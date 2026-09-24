@@ -1,10 +1,10 @@
+import { Box } from "@chakra-ui/react"
+import { createFileRoute } from "@tanstack/react-router"
 // frontend/src/routes/_layout/access-points.tsx
 import { useEffect, useMemo, useState } from "react"
-import { createFileRoute } from "@tanstack/react-router"
-import { Box } from "@chakra-ui/react"
 import { Marker, Popup } from "react-map-gl"
 
-import Map from "../../components/Map/MapMain"
+import MapView from "../../components/Map/MapMain"
 import { API_BASE, getToken } from "../../lib/auth"
 
 type AgentRow = {
@@ -32,9 +32,18 @@ async function fetchAgentDetails(): Promise<AgentRow[]> {
 }
 
 // Larger SVG location pin (size = 36 by default)
-function Pin({ color = "#2563eb", size = 36 }: { color?: string; size?: number }) {
+function Pin({
+  color = "#2563eb",
+  size = 36,
+}: { color?: string; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden style={{ display: "block" }}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      style={{ display: "block" }}
+    >
       <path
         fill={color}
         d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"
@@ -93,7 +102,8 @@ function AccessPointsPage(): JSX.Element {
     }[]
   }, [agents])
 
-  const current = (id: string | null) => points.find((p) => p.ap_id === id) || null
+  const current = (id: string | null) =>
+    points.find((p) => p.ap_id === id) || null
 
   const initial = points.length
     ? { latitude: points[0].latitude, longitude: points[0].longitude, zoom: 8 }
@@ -119,7 +129,7 @@ function AccessPointsPage(): JSX.Element {
         {loading ? (
           <div style={{ padding: 12 }}>Loading map…</div>
         ) : (
-          <Map initialViewState={initial} markers={[]}>
+          <MapView initialViewState={initial} markers={[]}>
             {points.map((p) => (
               <Marker
                 key={p.ap_id}
@@ -128,9 +138,19 @@ function AccessPointsPage(): JSX.Element {
                 anchor="bottom"
               >
                 <div
+                  role="button"
+                  tabIndex={0}
                   onMouseEnter={() => setHoverId(p.ap_id)}
-                  onMouseLeave={() => setHoverId((id) => (id === p.ap_id ? null : id))}
+                  onMouseLeave={() =>
+                    setHoverId((id) => (id === p.ap_id ? null : id))
+                  }
                   onClick={() => setSelectedId(p.ap_id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault()
+                      setSelectedId(p.ap_id)
+                    }
+                  }}
                   style={{
                     cursor: "pointer",
                     // larger hit area without transforms that affect popup math
@@ -165,15 +185,20 @@ function AccessPointsPage(): JSX.Element {
                     <strong>Status:</strong>{" "}
                     <span
                       style={{
-                        color: current(hoverId)!.onboard ? "#16a34a" : "#e11d48",
+                        color: current(hoverId)!.onboard
+                          ? "#16a34a"
+                          : "#e11d48",
                         fontWeight: 600,
                       }}
                     >
-                      {current(hoverId)!.onboard ? "Onboarded" : "Not onboarded"}
+                      {current(hoverId)!.onboard
+                        ? "Onboarded"
+                        : "Not onboarded"}
                     </span>
                   </div>
                   <div style={{ opacity: 0.7, marginTop: 4 }}>
-                    {current(hoverId)!.latitude.toFixed(5)}, {current(hoverId)!.longitude.toFixed(5)}
+                    {current(hoverId)!.latitude.toFixed(5)},{" "}
+                    {current(hoverId)!.longitude.toFixed(5)}
                   </div>
                 </div>
               </Popup>
@@ -199,16 +224,21 @@ function AccessPointsPage(): JSX.Element {
                     <strong>Status:</strong>{" "}
                     <span
                       style={{
-                        color: current(selectedId)!.onboard ? "#16a34a" : "#e11d48",
+                        color: current(selectedId)!.onboard
+                          ? "#16a34a"
+                          : "#e11d48",
                         fontWeight: 600,
                       }}
                     >
-                      {current(selectedId)!.onboard ? "Onboarded" : "Not onboarded"}
+                      {current(selectedId)!.onboard
+                        ? "Onboarded"
+                        : "Not onboarded"}
                     </span>
                   </div>
                   <div>
                     <strong>Coords:</strong>{" "}
-                    {current(selectedId)!.latitude.toFixed(5)}, {current(selectedId)!.longitude.toFixed(5)}
+                    {current(selectedId)!.latitude.toFixed(5)},{" "}
+                    {current(selectedId)!.longitude.toFixed(5)}
                   </div>
 
                   {current(selectedId)!.configuration && (
@@ -223,13 +253,17 @@ function AccessPointsPage(): JSX.Element {
                       overflow="auto"
                       fontSize="12px"
                     >
-                      {JSON.stringify(current(selectedId)!.configuration, null, 2)}
+                      {JSON.stringify(
+                        current(selectedId)!.configuration,
+                        null,
+                        2,
+                      )}
                     </Box>
                   )}
                 </div>
               </Popup>
             )}
-          </Map>
+          </MapView>
         )}
       </div>
     </div>
@@ -237,7 +271,7 @@ function AccessPointsPage(): JSX.Element {
 }
 
 // Public route path is "/access-points"
-export const Route = createFileRoute("/access-points")({
+export const Route = createFileRoute("/_layout/access-points")({
   component: AccessPointsPage,
 })
 

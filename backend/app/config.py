@@ -1,9 +1,10 @@
-from pydantic import field_validator
-from pydantic_settings import BaseSettings
-from pydantic import EmailStr
-from typing import Dict, Any
+from pydantic import EmailStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
     app_name: str = "mATRIC"
     admin_email: EmailStr
 
@@ -23,8 +24,11 @@ class Settings(BaseSettings):
         # HS256 needs at least 32 bytes of key to be worth having. Refusing to
         # start is better than warning on every request.
         if len(value.encode()) < 32:
-            raise ValueError("JWT_SECRET_KEY must be at least 32 bytes; generate one with secrets.token_urlsafe(32)")
+            raise ValueError(
+                "JWT_SECRET_KEY must be at least 32 bytes; generate one with secrets.token_urlsafe(32)"
+            )
         return value
+
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
@@ -66,13 +70,11 @@ class Settings(BaseSettings):
 
     # Rabbit MQ settings
     rabbitmq_host: str
-    rabbitmq_port: str
+    rabbitmq_port: int
     rabbitmq_vhost: str
     rabbitmq_queue: str
     rabbitmq_user: str
     rabbitmq_password: str
 
-    class Config:
-        env_file = ".env"
 
 settings = Settings()

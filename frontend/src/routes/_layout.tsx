@@ -19,7 +19,13 @@ function Layout() {
   const { isLoading } = useAuth()
 
   return (
-    <Flex w="100vw" h="100vh" overflow="hidden" position="relative" bg="gray.50">
+    <Flex
+      w="100vw"
+      h="100vh"
+      overflow="hidden"
+      position="relative"
+      bg="gray.50"
+    >
       {/* Sidebar controls its own width */}
       <Sidebar />
 

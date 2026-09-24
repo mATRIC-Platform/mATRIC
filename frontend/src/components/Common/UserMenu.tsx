@@ -7,8 +7,8 @@ import {
   MenuList,
 } from "@chakra-ui/react"
 import { Link } from "@tanstack/react-router"
-import { FiLogOut, FiUser } from "react-icons/fi"
 import { FaUserCog } from "react-icons/fa"
+import { FiLogOut, FiUser } from "react-icons/fi"
 
 import useAuth from "../../hooks/useAuth"
 import { SHOW_PROFILE_LINK } from "../../lib/uiFlags" // ← feature flag
@@ -39,7 +39,11 @@ const UserMenu = () => {
           />
           <MenuList>
             {SHOW_PROFILE_LINK && (
-              <MenuItem icon={<FiUser fontSize="18px" />} as={Link} to="/settings">
+              <MenuItem
+                icon={<FiUser fontSize="18px" />}
+                as={Link}
+                to="/settings"
+              >
                 My profile
               </MenuItem>
             )}

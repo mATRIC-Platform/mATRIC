@@ -31,6 +31,7 @@ def send_email(to_email: str, subject: str, html_content: str) -> bool:
     message.attach(MIMEText(html_content, "html"))
 
     try:
+        server: smtplib.SMTP
         if settings.smtp_ssl:
             server = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port)
         else:

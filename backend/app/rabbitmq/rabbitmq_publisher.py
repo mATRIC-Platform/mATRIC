@@ -2,6 +2,7 @@ import json
 import logging
 
 import pika
+from pika.adapters.blocking_connection import BlockingChannel
 
 from app.config import settings
 from app.rabbitmq.rabbitmq_connection import RabbitMQConnectionManager
@@ -29,21 +30,25 @@ class RabbitMQPublisher:
             password=settings.rabbitmq_password,
             vhost=settings.rabbitmq_vhost,
         )
-        self.connection = None
-        self.channel = None
+        self.connection: pika.BlockingConnection | None = None
+        self.channel: BlockingChannel | None = None
 
-    def _ensure_channel(self):
-        """Open the connection and channel if they are missing or closed."""
+    def _ensure_channel(self) -> BlockingChannel:
+        """Open the connection and channel if they are missing or closed, and
+        return the channel that is ready to publish on."""
         if self.channel is not None and not self.channel.is_closed:
-            return
+            return self.channel
         self.connection = self.connection_manager.get_connection()
         if not self.connection:
             raise RuntimeError("RabbitMQ connection could not be established")
         self.channel = self.connection.channel()
         if not self.channel:
             raise RuntimeError("RabbitMQ channel could not be created")
-        self.channel.exchange_declare(exchange=self.exchange, exchange_type="direct", durable=True)
+        self.channel.exchange_declare(
+            exchange=self.exchange, exchange_type="direct", durable=True
+        )
         logger.info("RabbitMQ channel ready on exchange '%s'.", self.exchange)
+        return self.channel
 
     def publish(self, routing_key: str, message: dict):
         """Publish a message, opening or reopening the channel as needed.
@@ -54,14 +59,18 @@ class RabbitMQPublisher:
         if not isinstance(message, dict):
             raise ValueError("Message must be a dictionary")
         try:
-            self._ensure_channel()
-            self.channel.basic_publish(
+            channel = self._ensure_channel()
+            channel.basic_publish(
                 exchange=self.exchange,
                 routing_key=routing_key,
                 body=json.dumps(message),
-                properties=pika.BasicProperties(content_type="application/json", delivery_mode=2),
+                properties=pika.BasicProperties(
+                    content_type="application/json", delivery_mode=2
+                ),
             )
-            logger.info("Published to '%s' with routing key '%s'.", self.exchange, routing_key)
+            logger.info(
+                "Published to '%s' with routing key '%s'.", self.exchange, routing_key
+            )
         except Exception as e:
             # Drop the channel so the next call reconnects rather than reusing a dead one.
             self.channel = None

@@ -63,7 +63,11 @@ const ActionsMenu = ({ type, value, disabled }: ActionsMenuProps) => {
         )}
         <Delete
           type={type}
-          id={type === "User" ? (value as UserPublic).username : (value as ItemPublic).id}
+          id={
+            type === "User"
+              ? (value as UserPublic).username
+              : (value as ItemPublic).id
+          }
           isOpen={deleteModal.isOpen}
           onClose={deleteModal.onClose}
         />

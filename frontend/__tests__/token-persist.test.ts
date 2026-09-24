@@ -35,18 +35,24 @@ describe("attaching credentials", () => {
   })
 
   it("adds the stored token to an API request", async () => {
-    const underlying = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
+    const underlying = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 200 }))
     localStorage.setItem("jwt", "a-stored-token")
     const wrapped = await install(underlying)
 
     await wrapped(`${API}/api/v1/users/me`)
 
     const [, init] = underlying.mock.calls[0]
-    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer a-stored-token")
+    expect(new Headers(init.headers).get("Authorization")).toBe(
+      "Bearer a-stored-token",
+    )
   })
 
   it("leaves a request alone when no token is stored", async () => {
-    const underlying = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
+    const underlying = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 200 }))
     const wrapped = await install(underlying)
 
     await wrapped(`${API}/api/v1/users/me`)
@@ -56,7 +62,9 @@ describe("attaching credentials", () => {
   })
 
   it("does not send credentials to addresses outside the API", async () => {
-    const underlying = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
+    const underlying = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 200 }))
     localStorage.setItem("jwt", "a-stored-token")
     const wrapped = await install(underlying)
 
@@ -67,7 +75,9 @@ describe("attaching credentials", () => {
   })
 
   it("respects an Authorization header the caller set itself", async () => {
-    const underlying = vi.fn().mockResolvedValue(new Response(null, { status: 200 }))
+    const underlying = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 200 }))
     localStorage.setItem("jwt", "a-stored-token")
     const wrapped = await install(underlying)
 
@@ -95,7 +105,9 @@ describe("capturing a token from a response", () => {
 
   it("stores a token returned in the body", async () => {
     const token = "a".repeat(40)
-    const underlying = vi.fn().mockResolvedValue(jsonResponse({ access_token: token }))
+    const underlying = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ access_token: token }))
     const wrapped = await install(underlying)
 
     await wrapped(`${API}/api/v1/token`)
@@ -104,7 +116,9 @@ describe("capturing a token from a response", () => {
   })
 
   it("ignores a value too short to be a token", async () => {
-    const underlying = vi.fn().mockResolvedValue(jsonResponse({ access_token: "short" }))
+    const underlying = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ access_token: "short" }))
     const wrapped = await install(underlying)
 
     await wrapped(`${API}/api/v1/token`)
@@ -114,7 +128,9 @@ describe("capturing a token from a response", () => {
 
   it("leaves the response readable by the caller", async () => {
     const token = "a".repeat(40)
-    const underlying = vi.fn().mockResolvedValue(jsonResponse({ access_token: token }))
+    const underlying = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ access_token: token }))
     const wrapped = await install(underlying)
 
     const response = await wrapped(`${API}/api/v1/token`)
@@ -152,7 +168,9 @@ describe("recovering from an expired token", () => {
   })
 
   it("does not retry a failed authentication attempt", async () => {
-    const underlying = vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
+    const underlying = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 401 }))
     const wrapped = await install(underlying)
 
     await wrapped(`${API}/api/v1/token`, { method: "POST" })
@@ -162,7 +180,9 @@ describe("recovering from an expired token", () => {
 
   it("gives up rather than looping when the refresh also fails", async () => {
     localStorage.setItem("jwt", "an-expired-token")
-    const underlying = vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
+    const underlying = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 401 }))
     const wrapped = await install(underlying)
 
     const response = await wrapped(`${API}/api/v1/users/me`)

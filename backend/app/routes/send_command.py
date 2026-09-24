@@ -1,11 +1,12 @@
 import logging
-from fastapi import APIRouter, HTTPException, Depends
-from sqlalchemy.orm import Session
-from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
-from app.utils.conflict_resolution_layer import ConflictResolutionLayer  # Conflict resolution layer
-from app.database import get_db_manager  # Get DatabaseManager dependency
-from app.auth import get_authenticated_user_or_app
 import uuid
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.auth import get_authenticated_user_or_app
+from app.database import get_db_manager
+from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
+from app.utils.conflict_resolution_layer import ConflictResolutionLayer
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -16,12 +17,10 @@ conflict_layer = ConflictResolutionLayer()
 # Initialize RabbitMQ Publisher
 publisher = RabbitMQPublisher()
 
-@router.post("")
+
+@router.post("", dependencies=[Depends(get_authenticated_user_or_app)])
 async def send_command_to_agent(
-    agent_id: str,
-    command: str,
-    db_manager=Depends(get_db_manager),
-    caller=Depends(get_authenticated_user_or_app),
+    agent_id: str, command: str, db_manager=Depends(get_db_manager)
 ):
     """
     Endpoint to send a command to a specific agent.
@@ -35,11 +34,16 @@ async def send_command_to_agent(
         # Retrieve the commands field
         available_commands = agent.configuration.get("commands", [])
         if not available_commands:
-            raise HTTPException(status_code=400, detail=f"Agent {agent_id} has no commands configured")
+            raise HTTPException(
+                status_code=400, detail=f"Agent {agent_id} has no commands configured"
+            )
 
         # Step 2: Check if the command is in the agent's list of commands
         if command not in available_commands:
-            raise HTTPException(status_code=400, detail=f"Command '{command}' is not supported by agent {agent_id}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Command '{command}' is not supported by agent {agent_id}",
+            )
 
         # Step 3: Generate a unique job_number for this request
         job_number = str(uuid.uuid4())
@@ -47,7 +51,8 @@ async def send_command_to_agent(
         # Step 4: Check if there has been a recent command for the agent using the conflict resolution layer
         if not conflict_layer.is_command_allowed(agent_id, db_manager):
             raise HTTPException(
-                status_code=409, detail=f"Command for agent {agent_id} was recently sent. New command discarded."
+                status_code=409,
+                detail=f"Command for agent {agent_id} was recently sent. New command discarded.",
             )
 
         # Step 5: Register the new command in the conflict resolution layer (and save to the database)
@@ -66,6 +71,6 @@ async def send_command_to_agent(
 
     except HTTPException as e:
         raise e
-    except Exception as e:
+    except Exception:
         logger.exception("Request failed")
         raise HTTPException(status_code=500, detail="The command could not be queued")

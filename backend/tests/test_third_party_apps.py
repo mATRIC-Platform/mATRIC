@@ -131,9 +131,7 @@ class TestTokenEndpoint:
         )
         assert response.status_code == 422
 
-    def test_an_application_can_authenticate_with_its_api_key(
-        self, client, db_manager
-    ):
+    def test_an_application_can_authenticate_with_its_api_key(self, client, db_manager):
         db_manager.add_third_party_app("analytics", "key-12345", PERMISSIONS)
         response = client.post(
             "/api/v1/token/",

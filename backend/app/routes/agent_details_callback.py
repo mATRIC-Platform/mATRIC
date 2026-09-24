@@ -2,27 +2,25 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 
-import asyncio
-from typing import Dict, List
-
-from fastapi import APIRouter, WebSocket, HTTPException, Body, Depends
+from fastapi import APIRouter, Body, Depends, HTTPException, WebSocket
 from starlette.websockets import WebSocketDisconnect
 
-from app.utils.websocket_manager import WebSocketManager
 from app.utils.callback_auth import require_callback_token
+from app.utils.websocket_manager import WebSocketManager
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
 # Track active WebSocket connections by job_number (mostly for debug/inspection)
-active_connections: Dict[str, WebSocket] = {}
+active_connections: dict[str, WebSocket] = {}
 
 # Store messages that arrived *before* the WebSocket was connected.
 # Key: job_number, Value: list of agent detail dicts
-pending_messages: Dict[str, List[Dict]] = {}
+pending_messages: dict[str, list[dict]] = {}
 
 # Shared WebSocket manager
 ws_manager = WebSocketManager()
@@ -62,10 +60,14 @@ async def websocket_endpoint(websocket: WebSocket, job_number: str):
         await ws_manager.disconnect(job_number)
 
 
-@router.post("", dependencies=[Depends(require_callback_token)], openapi_extra={"security": [{"CallbackToken": []}]})
+@router.post(
+    "",
+    dependencies=[Depends(require_callback_token)],
+    openapi_extra={"security": [{"CallbackToken": []}]},
+)
 async def agent_details_callback(
     job_number: str,
-    agent_details: List[Dict] = Body(...),
+    agent_details: list[dict] = Body(...),
 ):
     """
     HTTP callback endpoint to receive agent details from the subscriber.

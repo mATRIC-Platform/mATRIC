@@ -1,14 +1,16 @@
 import logging
-from fastapi import APIRouter, WebSocket, HTTPException, Body, Depends
-from typing import Dict
-from app.utils.websocket_manager import WebSocketManager
+
+from fastapi import APIRouter, Body, Depends, HTTPException, WebSocket
+
 from app.utils.callback_auth import require_callback_token
+from app.utils.websocket_manager import WebSocketManager
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 # Initialize WebSocketManager
 ws_manager = WebSocketManager()
+
 
 # WebSocket endpoint for clients to connect and receive emulator task updates
 @router.websocket("/ws/{job_number}")
@@ -31,27 +33,35 @@ async def websocket_endpoint(websocket: WebSocket, job_number: str):
 
 
 # HTTP callback endpoint to receive emulator task completion updates
-@router.post("", dependencies=[Depends(require_callback_token)], openapi_extra={"security": [{"CallbackToken": []}]})
-async def emulator_callback(job_number: str, status: str, details: Dict = Body(...)):
+@router.post(
+    "",
+    dependencies=[Depends(require_callback_token)],
+    openapi_extra={"security": [{"CallbackToken": []}]},
+)
+async def emulator_callback(job_number: str, status: str, details: dict = Body(...)):
     """
     Callback endpoint to receive emulator task completion updates from the subscriber.
     The status and details will be sent to the WebSocket client identified by job_number.
     """
     # Check if the job_number has an active WebSocket connection
     if not ws_manager.is_connected(job_number):
-        raise HTTPException(status_code=404, detail="WebSocket connection not found for this job_number")
+        raise HTTPException(
+            status_code=404, detail="WebSocket connection not found for this job_number"
+        )
 
     # Prepare the message payload
-    payload = {
-        "job_number": job_number,
-        "status": status,
-        "details": details
-    }
+    payload = {"job_number": job_number, "status": status, "details": details}
 
     # Send the emulator task update to the WebSocket client
     try:
         await ws_manager.send_message(job_number, payload)
-        return {"status": "success", "detail": f"Emulator task update sent for job_number {job_number}"}
-    except Exception as e:
+        return {
+            "status": "success",
+            "detail": f"Emulator task update sent for job_number {job_number}",
+        }
+    except Exception:
         logger.exception("Request failed")
-        raise HTTPException(status_code=500, detail="The update could not be delivered to the waiting client")
+        raise HTTPException(
+            status_code=500,
+            detail="The update could not be delivered to the waiting client",
+        )

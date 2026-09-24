@@ -79,11 +79,13 @@ class TestWebSocketManager:
 class TestAgentDataCallback:
     """Results are refused when nobody is waiting for them."""
 
-    def test_a_callback_without_a_listener_returns_not_found(self, client, callback_headers):
+    def test_a_callback_without_a_listener_returns_not_found(
+        self, client, callback_headers
+    ):
         response = client.post(
             "/api/v1/callback/agent_data",
             headers=callback_headers,
-                            params={"job_number": "job-nobody-is-waiting-for"},
+            params={"job_number": "job-nobody-is-waiting-for"},
             json=[{"value": 1}],
         )
         assert response.status_code == 404
@@ -91,13 +93,13 @@ class TestAgentDataCallback:
     def test_a_callback_reaches_a_waiting_listener(self, client, callback_headers):
         from app.routes import agent_data_callback as module
 
-        with patch.object(module.ws_manager, "is_connected", return_value=True), patch.object(
-            module.ws_manager, "send_message", new=AsyncMock()
-        ) as send:
+        with patch.object(
+            module.ws_manager, "is_connected", return_value=True
+        ), patch.object(module.ws_manager, "send_message", new=AsyncMock()) as send:
             response = client.post(
                 "/api/v1/callback/agent_data",
-            headers=callback_headers,
-                                params={"job_number": "job-1"},
+                headers=callback_headers,
+                params={"job_number": "job-1"},
                 json=[{"value": 1}, {"value": 2}],
             )
 
@@ -108,15 +110,17 @@ class TestAgentDataCallback:
     def test_a_failed_relay_is_reported(self, client, callback_headers):
         from app.routes import agent_data_callback as module
 
-        with patch.object(module.ws_manager, "is_connected", return_value=True), patch.object(
+        with patch.object(
+            module.ws_manager, "is_connected", return_value=True
+        ), patch.object(
             module.ws_manager,
             "send_message",
             new=AsyncMock(side_effect=ConnectionError("socket gone")),
         ):
             response = client.post(
                 "/api/v1/callback/agent_data",
-            headers=callback_headers,
-                                params={"job_number": "job-1"},
+                headers=callback_headers,
+                params={"job_number": "job-1"},
                 json=[{"value": 1}],
             )
 
@@ -131,30 +135,34 @@ class TestAgentDetailsCallback:
     the websocket connects, which avoids losing a fast result to a slow client.
     """
 
-    def test_a_result_is_queued_when_no_client_has_connected(self, client, callback_headers):
+    def test_a_result_is_queued_when_no_client_has_connected(
+        self, client, callback_headers
+    ):
         from app.routes import agent_details_callback as module
 
         module.pending_messages.pop("job-1", None)
         response = client.post(
             "/api/v1/callback/agent_details",
             headers=callback_headers,
-                            params={"job_number": "job-1"},
+            params={"job_number": "job-1"},
             json=[{"ap_id": "ap-001"}],
         )
         assert response.status_code == 200
         assert module.pending_messages.get("job-1") == [{"ap_id": "ap-001"}]
         module.pending_messages.pop("job-1", None)
 
-    def test_a_result_is_delivered_when_a_client_is_waiting(self, client, callback_headers):
+    def test_a_result_is_delivered_when_a_client_is_waiting(
+        self, client, callback_headers
+    ):
         from app.routes import agent_details_callback as module
 
-        with patch.object(module.ws_manager, "is_connected", return_value=True), patch.object(
-            module.ws_manager, "send_message", new=AsyncMock()
-        ) as send:
+        with patch.object(
+            module.ws_manager, "is_connected", return_value=True
+        ), patch.object(module.ws_manager, "send_message", new=AsyncMock()) as send:
             response = client.post(
                 "/api/v1/callback/agent_details",
-            headers=callback_headers,
-                                params={"job_number": "job-2"},
+                headers=callback_headers,
+                params={"job_number": "job-2"},
                 json=[{"ap_id": "ap-001"}],
             )
 
@@ -167,7 +175,7 @@ class TestAgentDetailsCallback:
         response = client.post(
             "/api/v1/callback/agent_details",
             headers=callback_headers,
-                            params={"job_number": "job-3"},
+            params={"job_number": "job-3"},
             json={"ap_id": "ap-001"},
         )
         assert response.status_code == 422
@@ -186,9 +194,11 @@ class TestMailer:
     def test_a_message_is_sent_when_a_host_is_configured(self):
         from app.utils import mailer
 
-        with patch.object(mailer.settings, "smtp_host", "mail.example.com"), patch.object(
-            mailer.settings, "smtp_user", ""
-        ), patch("smtplib.SMTP") as smtp:
+        with patch.object(
+            mailer.settings, "smtp_host", "mail.example.com"
+        ), patch.object(mailer.settings, "smtp_user", ""), patch(
+            "smtplib.SMTP"
+        ) as smtp:
             sent = mailer.send_email("someone@example.com", "Subject", "<p>Body</p>")
 
         assert sent is True
@@ -218,9 +228,9 @@ class TestMailer:
     def test_the_reset_link_is_built_from_the_configured_public_address(self):
         from app.utils import mailer
 
-        with patch.object(mailer.settings, "server_host", "https://demo.example.com"), patch.object(
-            mailer, "send_email", return_value=True
-        ) as send:
+        with patch.object(
+            mailer.settings, "server_host", "https://demo.example.com"
+        ), patch.object(mailer, "send_email", return_value=True) as send:
             mailer.send_reset_password_email("someone@example.com", "the-token")
 
         _, _, html = send.call_args.args

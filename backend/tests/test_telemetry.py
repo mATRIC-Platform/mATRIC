@@ -71,9 +71,7 @@ class TestTelemetryIngestion:
         )
         assert response.status_code == 401
 
-    def test_a_user_token_cannot_post_telemetry(
-        self, client, make_user, auth_headers
-    ):
+    def test_a_user_token_cannot_post_telemetry(self, client, make_user, auth_headers):
         headers = auth_headers(make_user())
         response = client.post(
             "/api/v1/agent_update/update",

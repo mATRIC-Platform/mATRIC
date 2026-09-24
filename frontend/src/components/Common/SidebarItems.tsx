@@ -3,12 +3,12 @@ import { Box, Flex, Icon, Text, useColorModeValue } from "@chakra-ui/react"
 import { useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import {
+  FiCode,
+  FiCodepen,
   FiHome,
   FiMapPin,
-  FiCodepen,
   FiSettings,
   FiUsers,
-  FiCode,
 } from "react-icons/fi"
 
 import type { UserPublic } from "../../client"

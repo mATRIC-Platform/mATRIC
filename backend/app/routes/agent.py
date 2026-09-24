@@ -1,16 +1,25 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from ..auth import get_current_user, auth_manager
-from ..models import AgentConfiguration, AgentUpdate, Agent, TokenData, AgentCreate
+
+from ..auth import auth_manager, get_current_user
 from ..database import DatabaseManager
 from ..dependencies import get_db
+from ..models import Agent, AgentCreate, AgentUpdate, TokenData
 
 router = APIRouter()
 
+
 @router.post("/", response_model=Agent)
-async def create_agent(agent: AgentCreate, db: Session = Depends(get_db), current_user: TokenData = Depends(get_current_user)):
-    if 'admin' not in current_user.roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to create agents")
+async def create_agent(
+    agent: AgentCreate,
+    db: Session = Depends(get_db),
+    current_user: TokenData = Depends(get_current_user),
+):
+    if "admin" not in current_user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to create agents",
+        )
     db_manager = DatabaseManager(db)
     existing_agent = db_manager.get_agent_by_username(agent.ap_id)
     if existing_agent:
@@ -21,28 +30,46 @@ async def create_agent(agent: AgentCreate, db: Session = Depends(get_db), curren
         raise HTTPException(status_code=400, detail="Agent creation failed")
     return new_agent
 
-@router.get("/{ap_id}", response_model=Agent)
-async def get_agent(ap_id: str, db: Session = Depends(get_db), current_user: TokenData = Depends(get_current_user)):
+
+@router.get("/{ap_id}", response_model=Agent, dependencies=[Depends(get_current_user)])
+async def get_agent(ap_id: str, db: Session = Depends(get_db)):
     db_manager = DatabaseManager(db)
     agent = db_manager.get_agent(ap_id)
     if not agent:
         raise HTTPException(status_code=404, detail="Agent not found")
     return agent
 
+
 @router.put("/{ap_id}", response_model=Agent)
-async def update_agent(ap_id: str, agent: AgentUpdate, db: Session = Depends(get_db), current_user: TokenData = Depends(get_current_user)):
-    if 'admin' not in current_user.roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to update agents")
+async def update_agent(
+    ap_id: str,
+    agent: AgentUpdate,
+    db: Session = Depends(get_db),
+    current_user: TokenData = Depends(get_current_user),
+):
+    if "admin" not in current_user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to update agents",
+        )
     db_manager = DatabaseManager(db)
     updated_agent = db_manager.update_agent(ap_id, agent.configuration)
     if not updated_agent:
         raise HTTPException(status_code=404, detail="Agent not found")
     return updated_agent
 
+
 @router.delete("/{ap_id}", response_model=dict)
-async def delete_agent(ap_id: str, db: Session = Depends(get_db), current_user: TokenData = Depends(get_current_user)):
-    if 'admin' not in current_user.roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete agents")
+async def delete_agent(
+    ap_id: str,
+    db: Session = Depends(get_db),
+    current_user: TokenData = Depends(get_current_user),
+):
+    if "admin" not in current_user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to delete agents",
+        )
     db_manager = DatabaseManager(db)
     success = db_manager.delete_agent(ap_id)
     if not success:

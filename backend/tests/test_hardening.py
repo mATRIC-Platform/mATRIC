@@ -41,7 +41,9 @@ class TestErrorsDoNotLeakInternals:
 
         db_manager.add_agent("ap-001", "hashed", {"commands": ["turn_on"]})
         with patch.object(
-            send_command.publisher, "publish", side_effect=RuntimeError("amqp://guest:guest@mq refused")
+            send_command.publisher,
+            "publish",
+            side_effect=RuntimeError("amqp://guest:guest@mq refused"),
         ):
             response = client.post(
                 "/api/v1/send_command",
@@ -76,7 +78,9 @@ class TestPublisherConnectsLazily:
     def test_construction_opens_no_connection(self):
         from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
 
-        with patch("app.rabbitmq.rabbitmq_connection.pika.BlockingConnection") as connect:
+        with patch(
+            "app.rabbitmq.rabbitmq_connection.pika.BlockingConnection"
+        ) as connect:
             RabbitMQPublisher()
         connect.assert_not_called()
 
@@ -89,7 +93,8 @@ class TestPublisherConnectsLazily:
         connection.is_closed = False
         connection.channel.return_value = channel
         with patch(
-            "app.rabbitmq.rabbitmq_connection.pika.BlockingConnection", return_value=connection
+            "app.rabbitmq.rabbitmq_connection.pika.BlockingConnection",
+            return_value=connection,
         ) as connect:
             publisher = RabbitMQPublisher()
             publisher.publish("a_queue", {"value": 1})
@@ -107,7 +112,8 @@ class TestPublisherConnectsLazily:
         connection.is_closed = False
         connection.channel.return_value = channel
         with patch(
-            "app.rabbitmq.rabbitmq_connection.pika.BlockingConnection", return_value=connection
+            "app.rabbitmq.rabbitmq_connection.pika.BlockingConnection",
+            return_value=connection,
         ):
             publisher = RabbitMQPublisher()
             publisher.publish("a_queue", {"value": 1})
@@ -126,7 +132,8 @@ class TestPublisherConnectsLazily:
         connection.is_closed = False
         connection.channel.return_value = channel
         with patch(
-            "app.rabbitmq.rabbitmq_connection.pika.BlockingConnection", return_value=connection
+            "app.rabbitmq.rabbitmq_connection.pika.BlockingConnection",
+            return_value=connection,
         ):
             publisher = RabbitMQPublisher()
             with pytest.raises(RuntimeError):
@@ -143,7 +150,9 @@ class TestEmulatorCallbackIsMounted:
     job nobody has asked about; the emulator handler refuses one instead.
     """
 
-    def test_an_unknown_job_is_refused_rather_than_queued(self, client, callback_headers):
+    def test_an_unknown_job_is_refused_rather_than_queued(
+        self, client, callback_headers
+    ):
         response = client.post(
             "/api/v1/callback/emulator",
             headers=callback_headers,
@@ -171,14 +180,25 @@ class TestReferenceShowsRealSecurity:
     def test_callback_operations_declare_the_callback_token(self, client):
         schema = client.get("/api/v1/openapi.json").json()
         assert "CallbackToken" in schema["components"]["securitySchemes"]
-        assert schema["components"]["securitySchemes"]["CallbackToken"]["name"] == "X-Callback-Token"
-        for path in ("/api/v1/callback/agent_data", "/api/v1/callback/agent_details", "/api/v1/callback/emulator"):
-            assert schema["paths"][path]["post"]["security"] == [{"CallbackToken": []}], path
+        assert (
+            schema["components"]["securitySchemes"]["CallbackToken"]["name"]
+            == "X-Callback-Token"
+        )
+        for path in (
+            "/api/v1/callback/agent_data",
+            "/api/v1/callback/agent_details",
+            "/api/v1/callback/emulator",
+        ):
+            assert schema["paths"][path]["post"]["security"] == [
+                {"CallbackToken": []}
+            ], path
 
     def test_protected_operations_keep_the_requirement(self, client):
         schema = client.get("/api/v1/openapi.json").json()
-        assert "security" not in schema["paths"]["/api/v1/send_command"]["post"] or \
-            schema["paths"]["/api/v1/send_command"]["post"]["security"] != []
+        assert (
+            "security" not in schema["paths"]["/api/v1/send_command"]["post"]
+            or schema["paths"]["/api/v1/send_command"]["post"]["security"] != []
+        )
         assert schema["security"] == [{"BearerAuth": []}]
 
 
@@ -187,15 +207,25 @@ class TestCallbacksRequireTheSharedToken:
 
     @pytest.mark.parametrize(
         "path",
-        ["/api/v1/callback/agent_data", "/api/v1/callback/agent_details", "/api/v1/callback/emulator"],
+        [
+            "/api/v1/callback/agent_data",
+            "/api/v1/callback/agent_details",
+            "/api/v1/callback/emulator",
+        ],
     )
     def test_a_post_without_the_token_is_refused(self, client, path):
-        response = client.post(path, params={"job_number": "job-1", "status": "done"}, json=[{"value": 1}])
+        response = client.post(
+            path, params={"job_number": "job-1", "status": "done"}, json=[{"value": 1}]
+        )
         assert response.status_code == 401
 
     @pytest.mark.parametrize(
         "path",
-        ["/api/v1/callback/agent_data", "/api/v1/callback/agent_details", "/api/v1/callback/emulator"],
+        [
+            "/api/v1/callback/agent_data",
+            "/api/v1/callback/agent_details",
+            "/api/v1/callback/emulator",
+        ],
     )
     def test_a_post_with_the_wrong_token_is_refused(self, client, path):
         response = client.post(
@@ -218,7 +248,9 @@ class TestCallbacksRequireTheSharedToken:
         )
         assert "job-refused" not in module.pending_messages
 
-    def test_an_unconfigured_deployment_refuses_all_callbacks(self, client, callback_headers):
+    def test_an_unconfigured_deployment_refuses_all_callbacks(
+        self, client, callback_headers
+    ):
         from app.utils import callback_auth
 
         with patch.object(callback_auth.settings, "callback_token", ""):
@@ -234,8 +266,12 @@ class TestCallbacksRequireTheSharedToken:
         from app.utils import http_callback
 
         with patch.object(http_callback, "requests") as requests:
-            requests.post.return_value = MagicMock(json=MagicMock(return_value={"status": "ok"}))
-            http_callback.send_callback("job-1", "http://backend/api/v1/callback/agent_data", [{"value": 1}])
+            requests.post.return_value = MagicMock(
+                json=MagicMock(return_value={"status": "ok"})
+            )
+            http_callback.send_callback(
+                "job-1", "http://backend/api/v1/callback/agent_data", [{"value": 1}]
+            )
 
         from app.config import settings
 

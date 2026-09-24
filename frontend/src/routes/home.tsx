@@ -1,33 +1,33 @@
 // frontend/src/routes/home.tsx
 import {
   Box,
+  Button,
   Flex,
+  HStack,
   Heading,
   Text,
-  Button,
   VStack,
-  HStack,
-} from "@chakra-ui/react";
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { isLoggedIn } from "../hooks/useAuth";
+} from "@chakra-ui/react"
+import { createFileRoute, redirect } from "@tanstack/react-router"
+import { isLoggedIn } from "../hooks/useAuth"
 
 export const Route = createFileRoute("/home")({
   component: LandingPage,
   beforeLoad: async () => {
     if (isLoggedIn()) {
-      throw redirect({ to: "/" });
+      throw redirect({ to: "/" })
     }
   },
-});
+})
 
 const Header = () => (
   <Flex justifyContent="space-between" alignItems="center" py={4}>
     <HStack>
-      <Text fontWeight="bold"></Text>
+      <Text fontWeight="bold" />
     </HStack>
-    <HStack spacing={6}></HStack>
+    <HStack spacing={6} />
   </Flex>
-);
+)
 
 const HeroSection = () => (
   <VStack spacing={6} alignItems="flex-start" my={16}>
@@ -53,12 +53,20 @@ const HeroSection = () => (
       Access Portal
     </Box>
   </VStack>
-);
+)
 
 const CookieConsent = () => (
-  <Box position="fixed" bottom={4} left={4} bg="gray.800" p={4} borderRadius="md">
+  <Box
+    position="fixed"
+    bottom={4}
+    left={4}
+    bg="gray.800"
+    p={4}
+    borderRadius="md"
+  >
     <Text color="white" mb={2}>
-      We use cookies to ensure that we give you the best experience on our website.
+      We use cookies to ensure that we give you the best experience on our
+      website.
     </Text>
     <HStack>
       <Button variant="outline" colorScheme="gray">
@@ -67,7 +75,7 @@ const CookieConsent = () => (
       <Button colorScheme="purple">I agree</Button>
     </HStack>
   </Box>
-);
+)
 
 const PalettePreview = () => (
   <Box
@@ -80,9 +88,9 @@ const PalettePreview = () => (
     borderRadius="md"
     boxShadow="lg"
   >
-    <Text color="white" p={4}></Text>
+    <Text color="white" p={4} />
   </Box>
-);
+)
 
 function LandingPage() {
   return (
@@ -92,7 +100,7 @@ function LandingPage() {
       <CookieConsent />
       <PalettePreview />
     </Box>
-  );
+  )
 }
 
-export default LandingPage;
+export default LandingPage

@@ -1,9 +1,9 @@
 import axios from "axios"
 import type {
   AxiosError,
+  AxiosInstance,
   AxiosRequestConfig,
   AxiosResponse,
-  AxiosInstance,
 } from "axios"
 
 import { ApiError } from "./ApiError"
@@ -113,9 +113,7 @@ export const getFormData = (
   return undefined
 }
 
-export const getLocation = () => {
-  
-}
+export const getLocation = () => {}
 
 type Resolver<T> = (options: ApiRequestOptions) => Promise<T>
 

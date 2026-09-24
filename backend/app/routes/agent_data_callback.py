@@ -1,16 +1,17 @@
 # /routes/agent_data_callback.py
 
 import logging
-from fastapi import APIRouter, WebSocket, HTTPException, Body, Depends
-from typing import Dict, List
-from app.utils.websocket_manager import WebSocketManager
+
+from fastapi import APIRouter, Body, Depends, HTTPException, WebSocket
+
 from app.utils.callback_auth import require_callback_token
+from app.utils.websocket_manager import WebSocketManager
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 # Track active WebSocket connections by job_number (optional; mostly for debug)
-active_connections: Dict[str, WebSocket] = {}
+active_connections: dict[str, WebSocket] = {}
 
 # Initialize WebSocketManager
 ws_manager = WebSocketManager()
@@ -39,10 +40,14 @@ async def websocket_endpoint(websocket: WebSocket, job_number: str):
 
 
 # HTTP callback endpoint to receive agent data from the subscriber
-@router.post("", dependencies=[Depends(require_callback_token)], openapi_extra={"security": [{"CallbackToken": []}]})
+@router.post(
+    "",
+    dependencies=[Depends(require_callback_token)],
+    openapi_extra={"security": [{"CallbackToken": []}]},
+)
 async def agent_data_callback(
     job_number: str,
-    data: List = Body(...),
+    data: list = Body(...),
 ):
     """
     Callback endpoint to receive agent data from the subscriber.
@@ -62,7 +67,7 @@ async def agent_data_callback(
             "job_number": job_number,
             "data_length": len(data),
         }
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=500,
             detail="The result could not be delivered to the waiting client",

@@ -156,8 +156,7 @@ const AddUser = ({ isOpen, onClose }: AddUserProps) => {
                   Administrator
                 </Checkbox>
               </FormControl>
-              <FormControl>
-              </FormControl>
+              <FormControl />
             </Flex>
           </ModalBody>
           <ModalFooter gap={3}>

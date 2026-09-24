@@ -1,18 +1,19 @@
+from typing import Any
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import users, agent, third_party_apps, token, agent_update
-from app.routes.agent_details import router as agent_details_router  # Route for agent details
-from app.routes.agent_data import router as agent_data_router  # Route for agent data
-from app.routes.send_command import router as send_command_router  # Route for sending commands
-from app.routes.agent_data_callback import router as agent_data_callback_router  # Agent data callback route
-from app.routes.agent_details_callback import router as agent_details_callback_router  # Agent details callback route
-from app.routes.emulator_callback import router as emulator_callback_router  # Emulator callback route
-from app.routes import emulator
-from app.routes.metrics import router as metrics_router
-from app.config import settings
 from fastapi.openapi.utils import get_openapi
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.security import OAuth2PasswordBearer
 
+from app.config import settings
+from app.routes import agent, agent_update, emulator, third_party_apps, token, users
+from app.routes.agent_data import router as agent_data_router
+from app.routes.agent_data_callback import router as agent_data_callback_router
+from app.routes.agent_details import router as agent_details_router
+from app.routes.agent_details_callback import router as agent_details_callback_router
+from app.routes.emulator_callback import router as emulator_callback_router
+from app.routes.metrics import router as metrics_router
+from app.routes.send_command import router as send_command_router
 
 API_DESCRIPTION = """
 mATRIC unifies 5G, WiFi and LiFi under a single management framework. This API is
@@ -45,7 +46,7 @@ app = FastAPI(openapi_url="/api/v1/openapi.json")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
 
-def custom_openapi():
+def custom_openapi() -> dict[str, Any]:
     if app.openapi_schema:
         return app.openapi_schema
     openapi_schema = get_openapi(
@@ -71,24 +72,26 @@ def custom_openapi():
             "name": "X-Callback-Token",
             "description": "Shared secret presented by the platform's own subscribers when posting a result to a callback endpoint. Set as CALLBACK_TOKEN in the environment.",
         },
-        "BearerAuth": {
-            "type": "http",
-            "scheme": "bearer",
-            "bearerFormat": "JWT"
-        }
+        "BearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
     }
     openapi_schema["security"] = [{"BearerAuth": []}]
     app.openapi_schema = openapi_schema
     return app.openapi_schema
 
-app.openapi = custom_openapi
+
+# FastAPI documents replacing the method on the instance; mypy flags it.
+app.openapi = custom_openapi  # type: ignore[method-assign]
 
 # Browser origins allowed to call the API come from BACKEND_CORS_ORIGINS as a
 # comma separated list. An empty setting allows none, which is correct when the
 # frontend is served from the same host as the API.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin.strip() for origin in settings.backend_cors_origins.split(",") if origin.strip()],
+    allow_origins=[
+        origin.strip()
+        for origin in settings.backend_cors_origins.split(",")
+        if origin.strip()
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -98,14 +101,36 @@ app.add_middleware(
 app.include_router(token.router, prefix="/api/v1/token", tags=["token"])
 app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
 app.include_router(agent.router, prefix="/api/v1/agents", tags=["agents"])
-app.include_router(third_party_apps.router, prefix="/api/v1/third_party_apps", tags=["third_party_apps"])
-app.include_router(agent_update.router, prefix="/api/v1/agent_update", tags=["agent_update"])
-app.include_router(agent_details_router, prefix="/api/v1/agent_details", tags=["agent_details"])
+app.include_router(
+    third_party_apps.router,
+    prefix="/api/v1/third_party_apps",
+    tags=["third_party_apps"],
+)
+app.include_router(
+    agent_update.router, prefix="/api/v1/agent_update", tags=["agent_update"]
+)
+app.include_router(
+    agent_details_router, prefix="/api/v1/agent_details", tags=["agent_details"]
+)
 app.include_router(agent_data_router, prefix="/api/v1/agent_data", tags=["agent_data"])
-app.include_router(send_command_router, prefix="/api/v1/send_command", tags=["send_command"])
+app.include_router(
+    send_command_router, prefix="/api/v1/send_command", tags=["send_command"]
+)
 app.include_router(emulator.router, prefix="/api/v1/emulator", tags=["emulator"])
 app.include_router(metrics_router, prefix="/api/v1/metrics", tags=["metrics"])
 # Include the callback routers
-app.include_router(agent_data_callback_router, prefix="/api/v1/callback/agent_data", tags=["agent_data_callback"])
-app.include_router(agent_details_callback_router, prefix="/api/v1/callback/agent_details", tags=["agent_details_callback"])
-app.include_router(emulator_callback_router, prefix="/api/v1/callback/emulator", tags=["emulator_callback"])
+app.include_router(
+    agent_data_callback_router,
+    prefix="/api/v1/callback/agent_data",
+    tags=["agent_data_callback"],
+)
+app.include_router(
+    agent_details_callback_router,
+    prefix="/api/v1/callback/agent_details",
+    tags=["agent_details_callback"],
+)
+app.include_router(
+    emulator_callback_router,
+    prefix="/api/v1/callback/emulator",
+    tags=["emulator_callback"],
+)

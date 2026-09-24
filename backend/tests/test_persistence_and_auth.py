@@ -7,9 +7,9 @@ the third party application helpers, and the token validation branches.
 
 from datetime import datetime, timedelta, timezone
 
+import jwt
 import pytest
 from fastapi import HTTPException
-import jwt
 
 from app.auth import auth_manager
 from app.config import settings
@@ -92,7 +92,9 @@ class TestThirdPartyAppPersistence:
     def test_permissions_can_be_changed(self, db_manager):
         db_manager.add_third_party_app("analytics", "key", {"read": True})
         db_manager.update_third_party_app("analytics", permissions={"read": False})
-        assert db_manager.get_third_party_app("analytics").permissions == {"read": False}
+        assert db_manager.get_third_party_app("analytics").permissions == {
+            "read": False
+        }
 
     def test_updating_an_unknown_application_returns_nothing(self, db_manager):
         assert db_manager.update_third_party_app("nonexistent", api_key="x") is None

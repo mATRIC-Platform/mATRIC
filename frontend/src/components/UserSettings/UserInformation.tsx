@@ -17,11 +17,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { type SubmitHandler, useForm } from "react-hook-form"
 
-import {
-  type ApiError,
-  type UserUpdateMe,
-  UsersService,
-} from "../../client"
+import { type ApiError, type UserUpdateMe, UsersService } from "../../client"
 import useAuth from "../../hooks/useAuth"
 import useCustomToast from "../../hooks/useCustomToast"
 import { countries } from "../../lib/countries"
@@ -133,8 +129,13 @@ const UserInformation = () => {
                   <Input
                     id={field.name}
                     {...register(field.name, {
-                      required: field.required ? `${field.label} is required` : false,
-                      maxLength: { value: field.maxLength, message: "Too long" },
+                      required: field.required
+                        ? `${field.label} is required`
+                        : false,
+                      maxLength: {
+                        value: field.maxLength,
+                        message: "Too long",
+                      },
                     })}
                     type="text"
                     size="md"
@@ -149,7 +150,9 @@ const UserInformation = () => {
                   </Text>
                 )}
                 {errors[field.name] && (
-                  <FormErrorMessage>{errors[field.name]?.message}</FormErrorMessage>
+                  <FormErrorMessage>
+                    {errors[field.name]?.message}
+                  </FormErrorMessage>
                 )}
               </FormControl>
             ))}

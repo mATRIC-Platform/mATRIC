@@ -1,7 +1,8 @@
-// frontend/src/components/Map/MapMain.tsx
-import React, { useRef, useState } from "react"
-import MapGL, { NavigationControl, Marker, MapRef } from "react-map-gl"
 import "mapbox-gl/dist/mapbox-gl.css"
+// frontend/src/components/Map/MapMain.tsx
+import type React from "react"
+import { useRef, useState } from "react"
+import MapGL, { NavigationControl, Marker, type MapRef } from "react-map-gl"
 
 interface MapProps {
   initialViewState: {
@@ -18,9 +19,10 @@ interface MapProps {
 
 const DEFAULT_STYLE = "mapbox://styles/mapbox/streets-v12"
 const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN
-const STYLE = (import.meta.env.VITE_MAPBOX_STYLE as string | undefined) || DEFAULT_STYLE
+const STYLE =
+  (import.meta.env.VITE_MAPBOX_STYLE as string | undefined) || DEFAULT_STYLE
 
-const Map: React.FC<MapProps> = ({
+const MapView: React.FC<MapProps> = ({
   initialViewState,
   style,
   mapStyle = STYLE,
@@ -36,7 +38,8 @@ const Map: React.FC<MapProps> = ({
   if (!TOKEN) {
     return (
       <div style={{ padding: 12, color: "crimson" }}>
-        Missing <code>VITE_MAPBOX_TOKEN</code>. Set it in your environment to render the map.
+        Missing <code>VITE_MAPBOX_TOKEN</code>. Set it in your environment to
+        render the map.
       </div>
     )
   }
@@ -81,4 +84,4 @@ const Map: React.FC<MapProps> = ({
   )
 }
 
-export default Map
+export default MapView

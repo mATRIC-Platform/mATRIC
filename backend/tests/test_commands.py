@@ -91,7 +91,9 @@ class TestSendCommandAuthorisation:
         )
         assert db_manager.get_last_command_for_agent("ap-001") is None
 
-    def test_a_third_party_application_may_send_commands(self, client, db_manager, agent):
+    def test_a_third_party_application_may_send_commands(
+        self, client, db_manager, agent
+    ):
         db_manager.add_third_party_app("analytics", "key-12345", {"command": True})
         token = client.post(
             "/api/v1/token/",
@@ -118,7 +120,9 @@ class TestSendCommand:
         assert response.status_code == 200
         assert "job_number" in response.json()
 
-    def test_each_dispatch_returns_a_distinct_job_number(self, client, db_session, agent, headers):
+    def test_each_dispatch_returns_a_distinct_job_number(
+        self, client, db_session, agent, headers
+    ):
         first = client.post(
             "/api/v1/send_command",
             params={"agent_id": "ap-001", "command": "turn_on"},
@@ -146,7 +150,9 @@ class TestSendCommand:
         )
         assert response.status_code == 404
 
-    def test_refuses_an_agent_with_no_commands_configured(self, client, db_manager, headers):
+    def test_refuses_an_agent_with_no_commands_configured(
+        self, client, db_manager, headers
+    ):
         db_manager.add_agent("ap-bare", "hashed", {"geolocation": {}})
         response = client.post(
             "/api/v1/send_command",
@@ -181,7 +187,9 @@ class TestSendCommand:
         assert second.status_code == 409
         assert "recently sent" in second.json()["detail"]
 
-    def test_a_refused_command_is_not_recorded(self, client, db_manager, agent, headers):
+    def test_a_refused_command_is_not_recorded(
+        self, client, db_manager, agent, headers
+    ):
         client.post(
             "/api/v1/send_command",
             params={"agent_id": "ap-001", "command": "turn_on"},
@@ -194,7 +202,9 @@ class TestSendCommand:
         )
         assert db_manager.get_last_command_for_agent("ap-001").command == "turn_on"
 
-    def test_validation_happens_before_the_cooldown_is_consulted(self, client, agent, headers):
+    def test_validation_happens_before_the_cooldown_is_consulted(
+        self, client, agent, headers
+    ):
         """An unsupported command should be refused as unsupported, not as a conflict."""
         client.post(
             "/api/v1/send_command",

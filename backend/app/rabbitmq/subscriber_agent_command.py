@@ -1,11 +1,10 @@
-from dotenv import load_dotenv
-# Load environment variables from .env file
-load_dotenv()
 import logging
+
 import requests
-from app.rabbitmq.consumer import RabbitMQConsumer
-from app.database_session import SessionLocal
+
 from app.database import DatabaseManager
+from app.database_session import SessionLocal
+from app.rabbitmq.consumer import RabbitMQConsumer
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -61,7 +60,9 @@ class CommandSubscriber:
             if response.status_code == 200:
                 logger.info(f"Successfully sent command to agent {agent_id}")
             else:
-                logger.error(f"Failed to send command to agent {agent_id}. Status code: {response.status_code}")
+                logger.error(
+                    f"Failed to send command to agent {agent_id}. Status code: {response.status_code}"
+                )
 
         except Exception as e:
             logger.error(f"Error processing message: {str(e)}")

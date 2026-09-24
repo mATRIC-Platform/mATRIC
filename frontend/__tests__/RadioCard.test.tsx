@@ -27,7 +27,9 @@ describe("RadioCard", () => {
 
   it("selects the underlying input when the card is clicked", () => {
     const { container } = render(<RadioCard icon={FaWifi}>WiFi</RadioCard>)
-    const input = container.querySelector("input[type='radio']") as HTMLInputElement
+    const input = container.querySelector(
+      "input[type='radio']",
+    ) as HTMLInputElement
     fireEvent.click(input)
     expect(input.checked).toBe(true)
   })

@@ -22,9 +22,15 @@ def send_callback(job_number: str, callback_url: str, data: list):
     full_callback_url = f"{callback_url}?job_number={job_number}"
     headers = {"X-Callback-Token": settings.callback_token}
     try:
-        response = requests.post(full_callback_url, json=data, headers=headers, timeout=30)
+        response = requests.post(
+            full_callback_url, json=data, headers=headers, timeout=30
+        )
         response.raise_for_status()
-        logger.info("Callback for job %s delivered with status %s", job_number, response.status_code)
+        logger.info(
+            "Callback for job %s delivered with status %s",
+            job_number,
+            response.status_code,
+        )
         return response.json()
     except requests.exceptions.RequestException as e:
         logger.error("Callback for job %s failed: %s", job_number, e)

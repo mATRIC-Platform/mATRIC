@@ -58,12 +58,16 @@ describe("the login form", () => {
     })
 
     renderPage(<Login />)
-    await user.type(screen.getByPlaceholderText(/email/i), "someone@example.com")
+    await user.type(
+      screen.getByPlaceholderText(/email/i),
+      "someone@example.com",
+    )
     await user.type(screen.getByPlaceholderText(/password/i), "testing1234")
     await user.click(screen.getByRole("button", { name: /log in/i }))
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalled())
-    const [url, init] = (global.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]
+    const [url, init] = (global.fetch as unknown as ReturnType<typeof vi.fn>)
+      .mock.calls[0]
     expect(url).toContain("/api/v1/token/")
     expect(url).toContain("login_type=user")
     expect(init.body).toContain("username=someone%40example.com")
@@ -79,7 +83,10 @@ describe("the login form", () => {
     })
 
     renderPage(<Login />)
-    await user.type(screen.getByPlaceholderText(/email/i), "someone@example.com")
+    await user.type(
+      screen.getByPlaceholderText(/email/i),
+      "someone@example.com",
+    )
     await user.type(screen.getByPlaceholderText(/password/i), "testing1234")
     await user.click(screen.getByRole("button", { name: /log in/i }))
 
@@ -97,7 +104,10 @@ describe("the login form", () => {
     })
 
     renderPage(<Login />)
-    await user.type(screen.getByPlaceholderText(/email/i), "someone@example.com")
+    await user.type(
+      screen.getByPlaceholderText(/email/i),
+      "someone@example.com",
+    )
     await user.type(screen.getByPlaceholderText(/password/i), "wrong-password")
     await user.click(screen.getByRole("button", { name: /log in/i }))
 
@@ -114,7 +124,10 @@ describe("the login form", () => {
     })
 
     renderPage(<Login />)
-    await user.type(screen.getByPlaceholderText(/email/i), "someone@example.com")
+    await user.type(
+      screen.getByPlaceholderText(/email/i),
+      "someone@example.com",
+    )
     await user.type(screen.getByPlaceholderText(/password/i), "testing1234")
     await user.click(screen.getByRole("button", { name: /log in/i }))
 

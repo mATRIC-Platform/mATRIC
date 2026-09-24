@@ -1,10 +1,12 @@
 # /routes/agent_details.py
 
-from fastapi import APIRouter, HTTPException, Depends
-from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
-from app.auth import get_authenticated_user_or_app  # Unified authentication
-import uuid
 import logging
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.auth import get_authenticated_user_or_app
+from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
 
 router = APIRouter()
 
@@ -16,8 +18,11 @@ logging.basicConfig(level=logging.INFO)
 rabbitmq_publisher = RabbitMQPublisher()
 
 
-@router.post("/request_all_agents_details")
-async def request_all_agents_details(authenticated_entity=Depends(get_authenticated_user_or_app)):
+@router.post(
+    "/request_all_agents_details",
+    dependencies=[Depends(get_authenticated_user_or_app)],
+)
+async def request_all_agents_details():
     """
     Endpoint to request details for all agents.
     Only authenticated users and third-party apps can access this.
@@ -28,10 +33,7 @@ async def request_all_agents_details(authenticated_entity=Depends(get_authentica
         logger.info(f"Generated job_number: {job_number}")
 
         # Step 2: Prepare the task data
-        task_data = {
-            "job_number": job_number,
-            "task_type": "all_agents_details"
-        }
+        task_data = {"job_number": job_number, "task_type": "all_agents_details"}
 
         # Step 3: Publish the task to RabbitMQ
         rabbitmq_publisher.publish("agent_details", task_data)
@@ -43,4 +45,6 @@ async def request_all_agents_details(authenticated_entity=Depends(get_authentica
     except Exception as e:
         logger.error(f"Error requesting agent details: {str(e)}")
         logger.exception("Request failed")
-        raise HTTPException(status_code=500, detail="The agent details request could not be queued")
+        raise HTTPException(
+            status_code=500, detail="The agent details request could not be queued"
+        )

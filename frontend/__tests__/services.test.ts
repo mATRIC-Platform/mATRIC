@@ -90,7 +90,10 @@ describe("password reset", () => {
 describe("authentication", () => {
   it("posts credentials to the token endpoint", () => {
     LoginService.loginAccessToken({
-      formData: { username: "someone@example.com", password: "testing1234" } as never,
+      formData: {
+        username: "someone@example.com",
+        password: "testing1234",
+      } as never,
     })
     expect(lastCall().url).toBe("/api/v1/token")
     expect(lastCall().method).toBe("POST")

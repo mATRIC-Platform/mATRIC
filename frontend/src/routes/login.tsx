@@ -1,4 +1,3 @@
-import React from "react" // needed to satisfy TS & used via <React.Fragment>
 import { ViewIcon, ViewOffIcon } from "@chakra-ui/icons"
 import {
   Button,
@@ -19,6 +18,7 @@ import {
   createFileRoute,
   redirect,
 } from "@tanstack/react-router"
+import React from "react" // needed to satisfy TS & used via <React.Fragment>
 import { type SubmitHandler, useForm } from "react-hook-form"
 
 import Logo from "/assets/images/logo.png"
@@ -120,7 +120,10 @@ function Login() {
           alignSelf="center"
           mb={4}
         />
-        <FormControl id="username" isInvalid={!!errors.username || !!serverError}>
+        <FormControl
+          id="username"
+          isInvalid={!!errors.username || !!serverError}
+        >
           <Input
             id="username"
             {...register("username", { pattern: emailPattern })}
@@ -140,10 +143,7 @@ function Login() {
               placeholder="Password"
               required
             />
-            <InputRightElement
-              color="ui.dim"
-              _hover={{ cursor: "pointer" }}
-            >
+            <InputRightElement color="ui.dim" _hover={{ cursor: "pointer" }}>
               <Icon
                 onClick={setShow.toggle}
                 aria-label={show ? "Hide password" : "Show password"}

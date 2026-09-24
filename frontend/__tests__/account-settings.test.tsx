@@ -12,7 +12,11 @@ const logout = vi.fn()
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => options,
-  Link: ({ children, to, ...rest }: { children: React.ReactNode; to?: string }) => (
+  Link: ({
+    children,
+    to,
+    ...rest
+  }: { children: React.ReactNode; to?: string }) => (
     <a href={to} {...rest}>
       {children}
     </a>
@@ -118,7 +122,8 @@ describe("viewing and amending your own details", () => {
     await user.type(organisation, "Somewhere else")
     await user.click(screen.getByRole("button", { name: /save/i }))
     await waitFor(() => expect(UsersService.updateUserMe).toHaveBeenCalled())
-    const body = (UsersService.updateUserMe as ReturnType<typeof vi.fn>).mock.calls[0][0].requestBody
+    const body = (UsersService.updateUserMe as ReturnType<typeof vi.fn>).mock
+      .calls[0][0].requestBody
     expect(body.organisation).toBe("Somewhere else")
     expect(body.phone).toBeNull()
   })
@@ -139,7 +144,9 @@ describe("viewing and amending your own details", () => {
     await user.clear(organisation)
     await user.type(organisation, "Somewhere else")
     await user.click(screen.getByRole("button", { name: /save/i }))
-    await waitFor(() => expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull())
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull(),
+    )
   })
 
   it("abandons the changes when cancelled", async () => {
@@ -152,12 +159,11 @@ describe("viewing and amending your own details", () => {
   })
 })
 
-
-
-
 describe("the settings page", () => {
   it("does not offer account deletion", () => {
-    const Settings = (SettingsRoute as unknown as { component: () => JSX.Element }).component
+    const Settings = (
+      SettingsRoute as unknown as { component: () => JSX.Element }
+    ).component
     renderPage(<Settings />)
     expect(screen.queryByText(/danger zone/i)).toBeNull()
     expect(screen.getByRole("tab", { name: /my profile/i })).toBeInTheDocument()

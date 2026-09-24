@@ -1,10 +1,10 @@
-import time
 import logging
-import requests
-from typing import Dict, Any
+import time
 from datetime import datetime, timedelta
-from settings import settings
+from typing import Any
 
+import requests
+from settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -25,16 +25,15 @@ class BaseAgent:
             response = requests.post(
                 self.token_url,
                 params={"login_type": "agent"},
-                data={
-                    "username": self.ap_id,
-                    "password": self.agent_password
-                }
+                data={"username": self.ap_id, "password": self.agent_password},
             )
             response.raise_for_status()
             response_data = response.json()
             self.token = response.json()["access_token"]
             # Using the expires_in value from the response to set the token expiry time
-            self.token_expiry = datetime.utcnow() + timedelta(seconds=int(response_data["expires_in"]))
+            self.token_expiry = datetime.utcnow() + timedelta(
+                seconds=int(response_data["expires_in"])
+            )
         except Exception as e:
             logger.warning("Agent operation failed: %s", e)
 
@@ -42,39 +41,36 @@ class BaseAgent:
         try:
             if self.token_expiry is None:
                 self.authenticate()
+                return
 
             time_remaining = (self.token_expiry - datetime.utcnow()).total_seconds()
-            if self.token_expiry and (
-                    self.token_expiry - datetime.utcnow()).total_seconds() < self.token_refresh_threshold:
-                self.authenticate()
-
-            if self.token_expiry and (
-                    self.token_expiry - datetime.utcnow()).total_seconds() < settings.token_refresh_threshold:
+            if time_remaining < self.token_refresh_threshold:
                 self.authenticate()
         except Exception as e:
             logger.warning("Agent operation failed: %s", e)
 
-    def send_data(self, data: Dict[str, Any]) -> None:
+    def send_data(self, data: dict[str, Any]) -> None:
         try:
             self.refresh_token_if_needed()
             headers = {
                 "Authorization": f"Bearer {self.token}",
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             }
 
-            payload = {
-                "ap_id": self.ap_id,
-                "payload": data
-            }
+            payload = {"ap_id": self.ap_id, "payload": data}
 
             response = requests.post(self.update_url, json=payload, headers=headers)
             if response.status_code != 200:
-                logger.warning("Update refused with status %s: %s", response.status_code, response.text[:200])
+                logger.warning(
+                    "Update refused with status %s: %s",
+                    response.status_code,
+                    response.text[:200],
+                )
 
         except Exception as e:
             logger.warning("Agent operation failed: %s", e)
 
-    def collect_data(self) -> Dict[str, Any]:
+    def collect_data(self) -> dict[str, Any]:
         raise NotImplementedError("Subclasses should implement this method")
         # try:
         # data1 = self.get_data1()

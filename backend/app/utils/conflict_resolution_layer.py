@@ -1,7 +1,9 @@
 # /utils/conflict_resolution_layer.py
 
-from datetime import timedelta, datetime
+from datetime import datetime, timedelta
+
 from app.database import DatabaseManager
+
 
 class ConflictResolutionLayer:
     def __init__(self, cooldown_period: timedelta = timedelta(seconds=10)):
@@ -25,7 +27,9 @@ class ConflictResolutionLayer:
                 return False
         return True
 
-    def register_command(self, agent_id: str, command: str, db_manager: DatabaseManager):
+    def register_command(
+        self, agent_id: str, command: str, db_manager: DatabaseManager
+    ):
         """
         Register the current command for the agent by saving it in the database using DatabaseManager.
         """

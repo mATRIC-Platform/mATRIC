@@ -1,13 +1,12 @@
 # /routes/agent_update.py
 
-from fastapi import APIRouter, HTTPException, status, Depends
-from sqlalchemy.orm import Session
-from typing import Dict
-from app.dependencies import get_db
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, status
+
 from app.auth import get_current_agent
 from app.models import AgentTokenData
-from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher  # Import RabbitMQPublisher
-import logging
+from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -15,11 +14,10 @@ router = APIRouter()
 # Initialize RabbitMQ Publisher
 rabbitmq_publisher = RabbitMQPublisher()
 
+
 @router.post("/update", response_model=dict)
 async def update_agent(
-    data: Dict,
-    db: Session = Depends(get_db),
-    current_agent: AgentTokenData = Depends(get_current_agent)
+    data: dict, current_agent: AgentTokenData = Depends(get_current_agent)
 ):
     """
     Endpoint to handle agent updates.
@@ -27,8 +25,7 @@ async def update_agent(
     # Check if the agent is onboard
     if not current_agent.onboard:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Agent is not onboarded"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Agent is not onboarded"
         )
 
     ap_id = data.get("ap_id")
@@ -36,23 +33,20 @@ async def update_agent(
 
     if not ap_id or not payload:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid data format"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid data format"
         )
 
     # Ensure the ap_id in the data matches the authenticated agent's id
     if ap_id != current_agent.ap_id:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Agent ID mismatch"
+            status_code=status.HTTP_403_FORBIDDEN, detail="Agent ID mismatch"
         )
 
     try:
         # Publish the update to RabbitMQ
-        queue_name = f"agent_update"
+        queue_name = "agent_update"
         rabbitmq_publisher.publish(
-            routing_key="agent_update",
-            message={"ap_id": ap_id, "payload": payload}
+            routing_key="agent_update", message={"ap_id": ap_id, "payload": payload}
         )
         return {"status": "success", "detail": f"Data published to queue {queue_name}"}
 
@@ -60,5 +54,5 @@ async def update_agent(
         logger.exception("Agent update could not be queued")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="The update could not be queued"
+            detail="The update could not be queued",
         )

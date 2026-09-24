@@ -35,9 +35,7 @@ class TestAgentUpdateSubscriber:
         assert data["throughput"] == 120.5
 
     def test_a_payload_supplied_as_text_is_deserialised(self, subscriber):
-        subscriber.process_message(
-            {"ap_id": "ap-001", "payload": '{"throughput": 99}'}
-        )
+        subscriber.process_message({"ap_id": "ap-001", "payload": '{"throughput": 99}'})
         _, data = subscriber.influx_writer.write_data.call_args.args
         assert data["throughput"] == 99
 
@@ -114,6 +112,7 @@ class TestCommandSubscriber:
             # No exception should escape, or the consumer stops.
             subscriber.process_message({"agent_id": "ap-001", "command": "turn_on"})
 
+
 class TestInfluxDBReaderValidation:
     """Query inputs are validated before a query is assembled from them.
 
@@ -145,7 +144,7 @@ class TestInfluxDBReaderValidation:
         """A slash would let a caller reach into a different measurement."""
         with pytest.raises(ValueError):
             reader.query_agent_data(
-                "ap-001/data\")|>drop(", "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+                'ap-001/data")|>drop(', "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
             )
 
     def test_a_time_containing_a_query_fragment_is_refused(self, reader):
@@ -156,7 +155,9 @@ class TestInfluxDBReaderValidation:
 
     def test_nothing_is_queried_when_validation_fails(self, reader):
         with pytest.raises(ValueError):
-            reader.query_agent_data("bad id", "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z")
+            reader.query_agent_data(
+                "bad id", "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"
+            )
         reader.client.query_api.assert_not_called()
 
     def test_an_ordinary_identifier_and_range_pass_validation(self, reader):

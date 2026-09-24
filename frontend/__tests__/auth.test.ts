@@ -8,7 +8,10 @@
 
 const makeToken = (payload: Record<string, unknown>) => {
   const encode = (value: unknown) =>
-    btoa(JSON.stringify(value)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+    btoa(JSON.stringify(value))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "")
   return `${encode({ alg: "HS256", typ: "JWT" })}.${encode(payload)}.signature`
 }
 
@@ -58,7 +61,10 @@ describe("refreshing an access token", () => {
 
   it("stores the token returned by the backend", async () => {
     const auth = await loadModule()
-    const replacement = makeToken({ sub: "someone", exp: Date.now() / 1000 + 3600 })
+    const replacement = makeToken({
+      sub: "someone",
+      exp: Date.now() / 1000 + 3600,
+    })
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ access_token: replacement }),
@@ -72,7 +78,9 @@ describe("refreshing an access token", () => {
   it("clears the stored token when the refresh is refused", async () => {
     const auth = await loadModule()
     auth.saveToken("stale-token")
-    global.fetch = vi.fn().mockResolvedValue({ ok: false }) as unknown as typeof fetch
+    global.fetch = vi
+      .fn()
+      .mockResolvedValue({ ok: false }) as unknown as typeof fetch
 
     const result = await auth.refreshAccessToken()
     expect(result).toBeNull()
@@ -102,7 +110,10 @@ describe("refreshing an access token", () => {
 
   it("performs one request when several refreshes are requested at once", async () => {
     const auth = await loadModule()
-    const replacement = makeToken({ sub: "someone", exp: Date.now() / 1000 + 3600 })
+    const replacement = makeToken({
+      sub: "someone",
+      exp: Date.now() / 1000 + 3600,
+    })
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ access_token: replacement }),
@@ -144,7 +155,9 @@ describe("logging in", () => {
       text: async () => "Incorrect username or password",
     }) as unknown as typeof fetch
 
-    await expect(auth.login("someone@example.com", "wrong")).rejects.toThrow("login failed")
+    await expect(auth.login("someone@example.com", "wrong")).rejects.toThrow(
+      "login failed",
+    )
   })
 
   it("raises when the response carries no token", async () => {
@@ -154,9 +167,9 @@ describe("logging in", () => {
       json: async () => ({}),
     }) as unknown as typeof fetch
 
-    await expect(auth.login("someone@example.com", "testing1234")).rejects.toThrow(
-      "missing access_token",
-    )
+    await expect(
+      auth.login("someone@example.com", "testing1234"),
+    ).rejects.toThrow("missing access_token")
   })
 })
 

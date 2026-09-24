@@ -8,23 +8,31 @@ import {
   NumberInput,
   NumberInputField,
   NumberInputStepper,
-} from "@chakra-ui/react";
+} from "@chakra-ui/react"
 
 type Props = {
   access_points: number
   users: number
   traffic_limit?: number
   duration: number
-  onChange: <K extends 'access_points' | 'users' | 'traffic_limit' | 'duration'>(
+  onChange: <
+    K extends "access_points" | "users" | "traffic_limit" | "duration",
+  >(
     key: K,
-    value: number
+    value: number,
   ) => void
 }
 
-const Form2 = ({ access_points, users, traffic_limit, duration, onChange }: Props) => {
+const Form2 = ({
+  access_points,
+  users,
+  traffic_limit,
+  duration,
+  onChange,
+}: Props) => {
   return (
     <>
-      <Heading w="100%" textAlign={'center'} fontWeight="normal" mb="2%">
+      <Heading w="100%" textAlign={"center"} fontWeight="normal" mb="2%">
         Resource Details
       </Heading>
 
@@ -36,7 +44,9 @@ const Form2 = ({ access_points, users, traffic_limit, duration, onChange }: Prop
           value={access_points}
           min={0}
           max={100}
-          onChange={(_, num) => onChange('access_points', isNaN(num) ? 0 : num)}
+          onChange={(_, num) =>
+            onChange("access_points", Number.isNaN(num) ? 0 : num)
+          }
         >
           <NumberInputField />
           <NumberInputStepper>
@@ -54,7 +64,7 @@ const Form2 = ({ access_points, users, traffic_limit, duration, onChange }: Prop
           value={users}
           min={1}
           max={100000}
-          onChange={(_, num) => onChange('users', isNaN(num) ? 1 : num)}
+          onChange={(_, num) => onChange("users", Number.isNaN(num) ? 1 : num)}
         >
           <NumberInputField />
           <NumberInputStepper>
@@ -71,7 +81,9 @@ const Form2 = ({ access_points, users, traffic_limit, duration, onChange }: Prop
         <NumberInput
           value={traffic_limit ?? 0}
           min={0}
-          onChange={(_, num) => onChange('traffic_limit', isNaN(num) ? 0 : num)}
+          onChange={(_, num) =>
+            onChange("traffic_limit", Number.isNaN(num) ? 0 : num)
+          }
         >
           <NumberInputField placeholder="0 = unlimited" />
           <NumberInputStepper>
@@ -89,7 +101,9 @@ const Form2 = ({ access_points, users, traffic_limit, duration, onChange }: Prop
           value={duration}
           min={1}
           max={24 * 60}
-          onChange={(_, num) => onChange('duration', isNaN(num) ? 1 : num)}
+          onChange={(_, num) =>
+            onChange("duration", Number.isNaN(num) ? 1 : num)
+          }
         >
           <NumberInputField />
           <NumberInputStepper>

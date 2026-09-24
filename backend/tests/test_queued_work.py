@@ -41,8 +41,9 @@ class TestHttpCallback:
         assert requests.post.call_args.kwargs["json"] == [{"value": 1}]
 
     def test_a_failed_callback_returns_nothing_rather_than_raising(self):
-        from app.utils import http_callback
         import requests as real_requests
+
+        from app.utils import http_callback
 
         with patch.object(http_callback, "requests") as requests:
             requests.exceptions = real_requests.exceptions
@@ -74,7 +75,9 @@ class TestAgentDetailsSubscriber:
 
         with patch.object(
             subscriber, "fetch_agent_details", return_value=[{"ap_id": "ap-001"}]
-        ), patch.object(module, "send_callback", return_value={"status": "ok"}) as callback:
+        ), patch.object(
+            module, "send_callback", return_value={"status": "ok"}
+        ) as callback:
             subscriber.process_message(
                 {"job_number": "job-1", "task_type": "all_agents_details"}
             )
@@ -156,7 +159,9 @@ class TestAgentDataSubscriber:
         subscriber.influxdb_reader.query_agent_data.return_value = [
             {"value": 1, "field": "throughput"}
         ]
-        with patch.object(module, "send_callback", return_value={"status": "ok"}) as callback:
+        with patch.object(
+            module, "send_callback", return_value={"status": "ok"}
+        ) as callback:
             subscriber.process_message(
                 {
                     "job_number": "job-1",
@@ -216,9 +221,9 @@ class TestEmulatorHelpers:
                 {"center": [-2.5879, 51.4545], "place_name": "Bristol, England"}
             ]
         }
-        with patch.dict("os.environ", {"MAPBOX_TOKEN": "token"}, clear=True), patch.object(
-            emulator.requests, "get", return_value=response
-        ):
+        with patch.dict(
+            "os.environ", {"MAPBOX_TOKEN": "token"}, clear=True
+        ), patch.object(emulator.requests, "get", return_value=response):
             lat, lon, label = emulator.geocode_place("Bristol")
 
         assert lat == pytest.approx(51.4545)
@@ -231,9 +236,9 @@ class TestEmulatorHelpers:
 
         response = MagicMock()
         response.json.return_value = {"features": []}
-        with patch.dict("os.environ", {"MAPBOX_TOKEN": "token"}, clear=True), patch.object(
-            emulator.requests, "get", return_value=response
-        ):
+        with patch.dict(
+            "os.environ", {"MAPBOX_TOKEN": "token"}, clear=True
+        ), patch.object(emulator.requests, "get", return_value=response):
             with pytest.raises(HTTPException) as raised:
                 emulator.geocode_place("Nowhere at all")
         assert raised.value.status_code == 400

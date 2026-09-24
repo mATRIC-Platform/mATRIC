@@ -10,7 +10,11 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to, ...rest }: { children: React.ReactNode; to?: string }) => (
+  Link: ({
+    children,
+    to,
+    ...rest
+  }: { children: React.ReactNode; to?: string }) => (
     <a href={to} {...rest}>
       {children}
     </a>
@@ -120,25 +124,34 @@ describe("editing a user", () => {
   })
 
   it("shows who is being edited", () => {
-    renderPage(<EditUser user={existingUser as never} isOpen onClose={vi.fn()} />)
+    renderPage(
+      <EditUser user={existingUser as never} isOpen onClose={vi.fn()} />,
+    )
     expect(screen.getByText("Ada Lovelace")).toBeInTheDocument()
     expect(screen.getByText("someone@example.com")).toBeInTheDocument()
   })
 
   it("offers the administrator role, the active flag and renewal", () => {
-    renderPage(<EditUser user={existingUser as never} isOpen onClose={vi.fn()} />)
-    expect(screen.getByRole("checkbox", { name: /administrator/i })).not.toBeChecked()
+    renderPage(
+      <EditUser user={existingUser as never} isOpen onClose={vi.fn()} />,
+    )
+    expect(
+      screen.getByRole("checkbox", { name: /administrator/i }),
+    ).not.toBeChecked()
     expect(screen.getByRole("checkbox", { name: /^active/i })).toBeChecked()
     expect(screen.getByRole("checkbox", { name: /renew/i })).not.toBeChecked()
   })
 
   it("disables an account", async () => {
     const user = userEvent.setup()
-    renderPage(<EditUser user={existingUser as never} isOpen onClose={vi.fn()} />)
+    renderPage(
+      <EditUser user={existingUser as never} isOpen onClose={vi.fn()} />,
+    )
     await user.click(screen.getByRole("checkbox", { name: /^active/i }))
     await user.click(screen.getByRole("button", { name: /save/i }))
     await waitFor(() => expect(UsersService.updateUser).toHaveBeenCalled())
-    const call = (UsersService.updateUser as ReturnType<typeof vi.fn>).mock.calls[0][0]
+    const call = (UsersService.updateUser as ReturnType<typeof vi.fn>).mock
+      .calls[0][0]
     expect(call.username).toBe("someone@example.com")
     expect(call.requestBody.is_active).toBe(false)
     expect(call.requestBody.password).toBeNull()
@@ -146,26 +159,38 @@ describe("editing a user", () => {
 
   it("renews an account", async () => {
     const user = userEvent.setup()
-    renderPage(<EditUser user={existingUser as never} isOpen onClose={vi.fn()} />)
+    renderPage(
+      <EditUser user={existingUser as never} isOpen onClose={vi.fn()} />,
+    )
     await user.click(screen.getByRole("checkbox", { name: /renew/i }))
     await user.click(screen.getByRole("button", { name: /save/i }))
     await waitFor(() => expect(UsersService.updateUser).toHaveBeenCalled())
-    expect((UsersService.updateUser as ReturnType<typeof vi.fn>).mock.calls[0][0].requestBody.renew).toBe(true)
+    expect(
+      (UsersService.updateUser as ReturnType<typeof vi.fn>).mock.calls[0][0]
+        .requestBody.renew,
+    ).toBe(true)
   })
 
   it("grants the administrator role", async () => {
     const user = userEvent.setup()
-    renderPage(<EditUser user={existingUser as never} isOpen onClose={vi.fn()} />)
+    renderPage(
+      <EditUser user={existingUser as never} isOpen onClose={vi.fn()} />,
+    )
     await user.click(screen.getByRole("checkbox", { name: /administrator/i }))
     await user.click(screen.getByRole("button", { name: /save/i }))
     await waitFor(() => expect(UsersService.updateUser).toHaveBeenCalled())
-    expect((UsersService.updateUser as ReturnType<typeof vi.fn>).mock.calls[0][0].requestBody.roles).toEqual(["admin", "user"])
+    expect(
+      (UsersService.updateUser as ReturnType<typeof vi.fn>).mock.calls[0][0]
+        .requestBody.roles,
+    ).toEqual(["admin", "user"])
   })
 
   it("can be dismissed without saving", async () => {
     const onClose = vi.fn()
     const user = userEvent.setup()
-    renderPage(<EditUser user={existingUser as never} isOpen onClose={onClose} />)
+    renderPage(
+      <EditUser user={existingUser as never} isOpen onClose={onClose} />,
+    )
     await user.click(screen.getByRole("button", { name: /cancel/i }))
     expect(onClose).toHaveBeenCalled()
     expect(UsersService.updateUser).not.toHaveBeenCalled()
@@ -178,17 +203,38 @@ describe("confirming a deletion", () => {
   })
 
   it("names what is about to be deleted", () => {
-    renderPage(<DeleteAlert type="User" id="someone@example.com" isOpen onClose={vi.fn()} />)
+    renderPage(
+      <DeleteAlert
+        type="User"
+        id="someone@example.com"
+        isOpen
+        onClose={vi.fn()}
+      />,
+    )
     expect(screen.getByText(/delete user/i)).toBeInTheDocument()
   })
 
   it("warns that the action cannot be undone", () => {
-    renderPage(<DeleteAlert type="User" id="someone@example.com" isOpen onClose={vi.fn()} />)
+    renderPage(
+      <DeleteAlert
+        type="User"
+        id="someone@example.com"
+        isOpen
+        onClose={vi.fn()}
+      />,
+    )
     expect(screen.getByText(/not be able to undo/i)).toBeInTheDocument()
   })
 
   it("deletes the user when confirmed", async () => {
-    renderPage(<DeleteAlert type="User" id="someone@example.com" isOpen onClose={vi.fn()} />)
+    renderPage(
+      <DeleteAlert
+        type="User"
+        id="someone@example.com"
+        isOpen
+        onClose={vi.fn()}
+      />,
+    )
     fireEvent.click(screen.getByRole("button", { name: /delete/i }))
     await waitFor(() => expect(UsersService.deleteUser).toHaveBeenCalled())
   })
@@ -201,7 +247,14 @@ describe("confirming a deletion", () => {
 
   it("deletes nothing when cancelled", async () => {
     const onClose = vi.fn()
-    renderPage(<DeleteAlert type="User" id="someone@example.com" isOpen onClose={onClose} />)
+    renderPage(
+      <DeleteAlert
+        type="User"
+        id="someone@example.com"
+        isOpen
+        onClose={onClose}
+      />,
+    )
 
     fireEvent.click(screen.getByRole("button", { name: /cancel/i }))
     expect(onClose).toHaveBeenCalled()
