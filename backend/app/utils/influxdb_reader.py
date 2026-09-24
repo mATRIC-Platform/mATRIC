@@ -1,9 +1,11 @@
 # /utils/influxdb_reader.py
 
-from influxdb_client import InfluxDBClient
-from app.config import settings
 import logging
 import re
+
+from influxdb_client import InfluxDBClient
+
+from app.config import settings
 
 # The Flux query below is assembled from caller supplied values. Anything used
 # in it is checked against these patterns first, so that a crafted identifier
@@ -19,7 +21,7 @@ class InfluxDBReader:
         self.client = InfluxDBClient(
             url=settings.influxdb_url,
             token=settings.influxdb_token,
-            org=settings.influxdb_org
+            org=settings.influxdb_org,
         )
         self.bucket = settings.influxdb_bucket
         self.logger = logging.getLogger(__name__)
@@ -46,7 +48,7 @@ class InfluxDBReader:
 
         query = (
             f'from(bucket: "{self.bucket}") '
-            f'|> range(start: {start_time}, stop: {end_time}) '
+            f"|> range(start: {start_time}, stop: {end_time}) "
             f'|> filter(fn: (r) => r["_measurement"] == "{measurement}")'
         )
 
@@ -58,11 +60,13 @@ class InfluxDBReader:
             agent_data = []
             for table in result:
                 for record in table.records:
-                    agent_data.append({
-                        "time": record.get_time(),
-                        "field": record.get_field(),
-                        "value": record.get_value()
-                    })
+                    agent_data.append(
+                        {
+                            "time": record.get_time(),
+                            "field": record.get_field(),
+                            "value": record.get_value(),
+                        }
+                    )
             return agent_data
 
         except Exception as e:

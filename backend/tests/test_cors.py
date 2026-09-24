@@ -46,7 +46,10 @@ def test_a_listed_origin_is_allowed():
             "Access-Control-Request-Method": "POST",
         },
     )
-    assert response.headers.get("access-control-allow-origin") == "https://demo.example.com"
+    assert (
+        response.headers.get("access-control-allow-origin")
+        == "https://demo.example.com"
+    )
 
 
 def test_an_unlisted_origin_is_refused():
@@ -92,4 +95,7 @@ def test_surrounding_whitespace_in_the_list_is_ignored():
             "Access-Control-Request-Method": "POST",
         },
     )
-    assert response.headers.get("access-control-allow-origin") == "https://demo.example.com"
+    assert (
+        response.headers.get("access-control-allow-origin")
+        == "https://demo.example.com"
+    )

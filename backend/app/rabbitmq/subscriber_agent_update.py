@@ -1,13 +1,13 @@
 # /rabbitmq/subscriber_agent_update_linux.py
 
 from dotenv import load_dotenv
+
 # Load environment variables from .env file
 load_dotenv()
 import logging
-import json
+
 from app.rabbitmq.consumer import RabbitMQConsumer
 from app.utils.influxdb_writer import InfluxDBWriter
-
 
 # Load environment variables from .env file
 load_dotenv()
@@ -15,6 +15,7 @@ load_dotenv()
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 
 class AgentUpdateSubscriber:
     def __init__(self):
@@ -38,6 +39,7 @@ class AgentUpdateSubscriber:
             # If payload is a string, deserialize it to a dictionary
             if isinstance(payload, str):
                 import json
+
                 payload = json.loads(payload)
 
             # Construct the measurement name dynamically
@@ -66,6 +68,7 @@ class AgentUpdateSubscriber:
         """
         logger.info("Shutting down AgentUpdateSubscriberLinux...")
         self.influx_writer.close()
+
 
 if __name__ == "__main__":
     subscriber = AgentUpdateSubscriber()

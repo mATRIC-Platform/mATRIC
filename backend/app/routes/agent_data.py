@@ -1,11 +1,13 @@
 # /routes/agent_data.py
 
 import logging
-from fastapi import APIRouter, HTTPException, Depends
-from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
-from app.auth import get_authenticated_user_or_app  # Unified authentication dependency
 import uuid
 from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.auth import get_authenticated_user_or_app  # Unified authentication dependency
+from app.rabbitmq.rabbitmq_publisher import RabbitMQPublisher
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -13,12 +15,13 @@ router = APIRouter()
 # Initialize the RabbitMQ publisher
 publisher = RabbitMQPublisher()
 
+
 @router.post("/request_agent_data")
 async def request_agent_data(
     agent_id: str,
     start_time: datetime,
     end_time: datetime,
-    authenticated_entity=Depends(get_authenticated_user_or_app)
+    authenticated_entity=Depends(get_authenticated_user_or_app),
 ):
     """
     Endpoint to request agent data for a specific period.
@@ -48,6 +51,8 @@ async def request_agent_data(
         # Step 4: Return the job_number to the requester
         return {"job_number": job_number}
 
-    except Exception as e:
+    except Exception:
         logger.exception("Request failed")
-        raise HTTPException(status_code=500, detail="The agent data request could not be queued")
+        raise HTTPException(
+            status_code=500, detail="The agent data request could not be queued"
+        )

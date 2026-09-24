@@ -1,7 +1,6 @@
-from pydantic import field_validator
+from pydantic import EmailStr, field_validator
 from pydantic_settings import BaseSettings
-from pydantic import EmailStr
-from typing import Dict, Any
+
 
 class Settings(BaseSettings):
     app_name: str = "mATRIC"
@@ -23,8 +22,11 @@ class Settings(BaseSettings):
         # HS256 needs at least 32 bytes of key to be worth having. Refusing to
         # start is better than warning on every request.
         if len(value.encode()) < 32:
-            raise ValueError("JWT_SECRET_KEY must be at least 32 bytes; generate one with secrets.token_urlsafe(32)")
+            raise ValueError(
+                "JWT_SECRET_KEY must be at least 32 bytes; generate one with secrets.token_urlsafe(32)"
+            )
         return value
+
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
@@ -74,5 +76,6 @@ class Settings(BaseSettings):
 
     class Config:
         env_file = ".env"
+
 
 settings = Settings()

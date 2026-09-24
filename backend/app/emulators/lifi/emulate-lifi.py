@@ -25,17 +25,16 @@ import string
 import sys
 import time
 from datetime import datetime, timedelta
-from typing import Dict, List
 
 import requests
 
 # Defaults (can be overridden by CLI or env)
 TOKEN_URL = os.getenv("TOKEN_URL", "http://backend/api/v1/token/?login_type=agent")
-POST_URL  = os.getenv("POST_URL",  "http://backend/api/v1/agent_update/update")
+POST_URL = os.getenv("POST_URL", "http://backend/api/v1/agent_update/update")
 
-PUBLISH_INTERVAL   = 5   # seconds
-REFRESH_THRESHOLD  = 30  # seconds remaining → refresh/re-login
-MAX_STATIONS       = 32  # how many flat stationN fields we include
+PUBLISH_INTERVAL = 5  # seconds
+REFRESH_THRESHOLD = 30  # seconds remaining → refresh/re-login
+MAX_STATIONS = 32  # how many flat stationN fields we include
 
 
 def _log(msg: str) -> None:
@@ -76,7 +75,10 @@ def _ensure_token(tokens: dict, ap_id: str, password: str, token_url: str) -> di
     if (tokens["expires_at"] - datetime.utcnow()).total_seconds() <= REFRESH_THRESHOLD:
         if tokens.get("refresh_token"):
             try:
-                data = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"]}
+                data = {
+                    "grant_type": "refresh_token",
+                    "refresh_token": tokens["refresh_token"],
+                }
                 headers = {"Content-Type": "application/x-www-form-urlencoded"}
                 r = requests.post(token_url, data=data, headers=headers, timeout=10)
                 r.raise_for_status()
@@ -87,7 +89,9 @@ def _ensure_token(tokens: dict, ap_id: str, password: str, token_url: str) -> di
                     tokens = {
                         "access_token": access,
                         "token_type": tok.get("token_type", "bearer"),
-                        "refresh_token": tok.get("refresh_token", tokens["refresh_token"]),
+                        "refresh_token": tok.get(
+                            "refresh_token", tokens["refresh_token"]
+                        ),
                         "expires_at": datetime.utcnow() + timedelta(seconds=expires_in),
                     }
                     return tokens
@@ -103,7 +107,7 @@ def _rand_mac() -> str:
     return ":".join("".join(random.choices("0123456789abcdef", k=2)) for _ in range(6))
 
 
-def _stations_flat(n: int) -> Dict[str, str]:
+def _stations_flat(n: int) -> dict[str, str]:
     n = max(0, min(n, MAX_STATIONS))
     base = [
         "f4:7b:09:f0:9d:f3",
@@ -138,7 +142,8 @@ def build_lifi_payload(ap_id: str, lat: float, lon: float, devices: int) -> dict
         "optical_power_dbm": round(random.uniform(-25.0, 0.0), 2),
         "snr_db": round(random.uniform(5.0, 40.0), 1),
         "modulation": random.choice(["OOK", "VPPM", "CSK", "OFDM"]),
-        "luminaire_id": "lum_" + "".join(random.choices(string.ascii_lowercase + string.digits, k=6)),
+        "luminaire_id": "lum_"
+        + "".join(random.choices(string.ascii_lowercase + string.digits, k=6)),
         "room": random.choice(["lab-1", "office-2", "hall-3", "demo-4"]),
     }
     # Flattened station list: station1..stationN = MAC
@@ -147,8 +152,16 @@ def build_lifi_payload(ap_id: str, lat: float, lon: float, devices: int) -> dict
 
 
 # ---------- MAIN LOOP ----------
-def run(ap_id: str, password: str, lat: float, lon: float, devices: int,
-        duration_minutes: int, token_url: str, post_url: str) -> None:
+def run(
+    ap_id: str,
+    password: str,
+    lat: float,
+    lon: float,
+    devices: int,
+    duration_minutes: int,
+    token_url: str,
+    post_url: str,
+) -> None:
     _log(f"TOKEN_URL: {token_url}")
     _log(f"POST_URL:  {post_url}")
 
@@ -203,7 +216,9 @@ def main():
     parser.add_argument("--ap-id", required=True, help="Agent/AP ID (username)")
     # allow password via flag or ENV (EMU_PASSWORD)
     env_pwd = os.getenv("EMU_PASSWORD")
-    parser.add_argument("--password", required=(env_pwd is None), default=env_pwd, help="Agent password")
+    parser.add_argument(
+        "--password", required=(env_pwd is None), default=env_pwd, help="Agent password"
+    )
     parser.add_argument("--lat", required=True, type=float)
     parser.add_argument("--lon", required=True, type=float)
     parser.add_argument("--devices", type=int, default=1)
@@ -214,7 +229,7 @@ def main():
 
     # normalize URLs
     token_url = (args.token_url or TOKEN_URL).strip()
-    post_url  = (args.post_url  or POST_URL).strip()
+    post_url = (args.post_url or POST_URL).strip()
 
     run(
         ap_id=args.ap_id,

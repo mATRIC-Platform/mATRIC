@@ -122,7 +122,9 @@ class TestGroupingByMetric:
         assert set(grouped) == {"throughput"}
 
     def test_records_without_a_field_are_discarded(self):
-        grouped = metrics._group_points_by_metric([{"value": 1, "time": datetime.now()}])
+        grouped = metrics._group_points_by_metric(
+            [{"value": 1, "time": datetime.now()}]
+        )
         assert grouped == {}
 
     def test_values_that_are_not_numbers_are_discarded(self):
@@ -228,7 +230,11 @@ class TestMultiMetricEndpoint:
         response = client.get(
             "/api/v1/metrics/agent_multi_metric_data",
             headers=headers,
-            params=[("agent", "ap-001"), ("metrics", "throughput"), ("metrics", "latency")],
+            params=[
+                ("agent", "ap-001"),
+                ("metrics", "throughput"),
+                ("metrics", "latency"),
+            ],
         )
         assert response.status_code == 200
         series = {s["metric"]: s["points"] for s in response.json()["series"]}
@@ -260,9 +266,7 @@ class TestMultiMetricEndpoint:
         series = {s["metric"]: s["points"] for s in response.json()["series"]}
         assert series["absent"] == []
 
-    def test_the_window_is_reported_back(
-        self, client, make_user, auth_headers, reader
-    ):
+    def test_the_window_is_reported_back(self, client, make_user, auth_headers, reader):
         reader.query_agent_data.return_value = []
         headers = auth_headers(make_user())
         response = client.get(

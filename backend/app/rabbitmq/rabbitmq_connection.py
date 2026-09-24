@@ -1,8 +1,17 @@
-import pika
 import logging
 
+import pika
+
+
 class RabbitMQConnectionManager:
-    def __init__(self, host: str = "mq", port: int = 5672, username: str = "guest", password: str = "guest", vhost: str = "mq"):
+    def __init__(
+        self,
+        host: str = "mq",
+        port: int = 5672,
+        username: str = "guest",
+        password: str = "guest",
+        vhost: str = "mq",
+    ):
         """
         Initialize the RabbitMQ connection manager with default or custom RabbitMQ server configurations.
 
@@ -27,7 +36,13 @@ class RabbitMQConnectionManager:
         try:
             self.logger.info("Connecting to RabbitMQ...")
             credentials = pika.PlainCredentials(self.username, self.password)
-            parameters = pika.ConnectionParameters(host=self.host, port=self.port, credentials=credentials, virtual_host=self.vhost, heartbeat=0)
+            parameters = pika.ConnectionParameters(
+                host=self.host,
+                port=self.port,
+                credentials=credentials,
+                virtual_host=self.vhost,
+                heartbeat=0,
+            )
             self.connection = pika.BlockingConnection(parameters)
             self.logger.info("Connected to RabbitMQ.")
         except Exception as e:

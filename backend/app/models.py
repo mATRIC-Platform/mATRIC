@@ -1,11 +1,11 @@
-from sqlalchemy import Column, String, JSON, ForeignKey, Boolean, Table, DateTime
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel, EmailStr, Field, field_validator
+from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, String
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
-from sqlalchemy.dialects.postgresql import UUID
-import uuid
-from pydantic import BaseModel, EmailStr, Field, field_validator
-from typing import Optional, List
-from datetime import datetime
 
 Base = declarative_base()
 
@@ -14,7 +14,13 @@ Base = declarative_base()
 class User(Base):
     __tablename__ = "users"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        unique=True,
+        nullable=False,
+    )
     username = Column(String, unique=True, index=True, nullable=False)
     password_hash = Column(String, nullable=False)
     roles = Column(String, nullable=False)
@@ -35,7 +41,13 @@ class User(Base):
 class Agents(Base):
     __tablename__ = "agents"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        unique=True,
+        nullable=False,
+    )
     ap_id = Column(String, unique=True, index=True, nullable=False)
     password_hash = Column(String, nullable=False)
     configuration = Column(JSON)
@@ -50,7 +62,13 @@ class Agents(Base):
 class ThirdPartyApps(Base):
     __tablename__ = "third_party_apps"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        unique=True,
+        nullable=False,
+    )
     app_name = Column(String, unique=True, index=True, nullable=False)
     api_key = Column(String, nullable=False)
     permissions = Column(JSON, nullable=False)
@@ -63,8 +81,16 @@ class ThirdPartyApps(Base):
 class AgentCommand(Base):
     __tablename__ = "commands"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
-    agent_id = Column(String, ForeignKey("agents.ap_id"), nullable=False)  # Foreign key to Agents table
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        unique=True,
+        nullable=False,
+    )
+    agent_id = Column(
+        String, ForeignKey("agents.ap_id"), nullable=False
+    )  # Foreign key to Agents table
     command = Column(String, nullable=False)
     timestamp = Column(DateTime, default=datetime.utcnow)
     status = Column(String, nullable=False, default="pending")
@@ -76,32 +102,35 @@ class AgentCommand(Base):
 
 # ---------------- Pydantic Models ----------------
 
+
 class UserCreate(BaseModel):
     username: EmailStr
     password: str
-    roles: List[str]
+    roles: list[str]
 
 
 class UserRegister(BaseModel):
     """What the sign up form sends. The address is the username."""
+
     username: EmailStr
     password: str = Field(..., min_length=8)
     first_name: str = Field(..., min_length=1, max_length=100)
     last_name: str = Field(..., min_length=1, max_length=100)
     country: str = Field(..., min_length=1, max_length=100)
-    phone: Optional[str] = Field(None, max_length=40)
-    organisation: Optional[str] = Field(None, max_length=200)
+    phone: str | None = Field(None, max_length=40)
+    organisation: str | None = Field(None, max_length=200)
 
 
 class UserProfileUpdate(BaseModel):
     """What a user may change about their own account. The address and the
     roles are not among them; the first is the login and the second is for
     administrators."""
-    first_name: Optional[str] = Field(None, min_length=1, max_length=100)
-    last_name: Optional[str] = Field(None, min_length=1, max_length=100)
-    country: Optional[str] = Field(None, min_length=1, max_length=100)
-    phone: Optional[str] = Field(None, max_length=40)
-    organisation: Optional[str] = Field(None, max_length=200)
+
+    first_name: str | None = Field(None, min_length=1, max_length=100)
+    last_name: str | None = Field(None, min_length=1, max_length=100)
+    country: str | None = Field(None, min_length=1, max_length=100)
+    phone: str | None = Field(None, max_length=40)
+    organisation: str | None = Field(None, max_length=200)
 
 
 class PasswordChange(BaseModel):
@@ -111,14 +140,15 @@ class PasswordChange(BaseModel):
 
 class UserPublic(BaseModel):
     """An account as the API describes it to its owner or an administrator."""
+
     username: str
     roles: str
-    first_name: Optional[str] = None
-    last_name: Optional[str] = None
-    phone: Optional[str] = None
-    organisation: Optional[str] = None
-    country: Optional[str] = None
-    created_at: Optional[datetime] = None
+    first_name: str | None = None
+    last_name: str | None = None
+    phone: str | None = None
+    organisation: str | None = None
+    country: str | None = None
+    created_at: datetime | None = None
     is_active: bool = True
 
     model_config = {"from_attributes": True}
@@ -135,10 +165,11 @@ class PasswordReset(BaseModel):
 
 class UserUpdate(BaseModel):
     """What an administrator may change on any account."""
-    password: Optional[str] = Field(None, min_length=8)
-    roles: Optional[List[str]] = None
+
+    password: str | None = Field(None, min_length=8)
+    roles: list[str] | None = None
     # False disables the account without deleting it; True re enables it.
-    is_active: Optional[bool] = None
+    is_active: bool | None = None
     # True restarts the account's age, so an expired account may log in again.
     renew: bool = False
 
@@ -152,12 +183,12 @@ class AgentCreate(BaseModel):
 class AgentConfiguration(BaseModel):
     ap_id: str
     configuration: dict
-    supported_commands: Optional[List[str]] = None
+    supported_commands: list[str] | None = None
 
 
 class AgentUpdate(BaseModel):
-    password: Optional[str] = None
-    configuration: Optional[dict] = None
+    password: str | None = None
+    configuration: dict | None = None
 
 
 class Agent(BaseModel):
@@ -176,8 +207,8 @@ class ThirdPartyAppCreate(BaseModel):
 
 
 class ThirdPartyAppUpdate(BaseModel):
-    api_key: Optional[str] = None
-    permissions: Optional[dict] = None
+    api_key: str | None = None
+    permissions: dict | None = None
 
 
 class ThirdPartyApp(BaseModel):
@@ -197,9 +228,9 @@ class Token(BaseModel):
 
 
 class TokenData(BaseModel):
-    username: Optional[str] = None
+    username: str | None = None
     roles: str
-    scopes: List[str] = []
+    scopes: list[str] = []
 
     class Config:
         orm_mode = True
@@ -208,7 +239,7 @@ class TokenData(BaseModel):
 class AgentTokenData(BaseModel):
     ap_id: str
     onboard: bool
-    scopes: List[str] = []
+    scopes: list[str] = []
 
     class Config:
         orm_mode = True
@@ -233,13 +264,13 @@ class CommandResponse(BaseModel):
 class EmulatorConfig(BaseModel):
     access_point_type: str
     num_access_points: int
-    locations: List[str]
+    locations: list[str]
     num_devices: int
     duration: int
 
 
 class MultiEmulatorRequest(BaseModel):
-    emulators: List[EmulatorConfig]
+    emulators: list[EmulatorConfig]
 
 
 # Emulator API request models (Pydantic v2)
@@ -247,13 +278,13 @@ class EmulatorSpec(BaseModel):
     access_point_type: str = Field(..., pattern=r"^(5G|WiFi|LiFi)$")
     num_access_points: int = Field(..., gt=0, le=1000)
     # Accepts place names (e.g. "Leeds") OR "lat,lon" strings. We’ll normalise to coordinates.
-    locations: List[str]
+    locations: list[str]
     num_devices: int = Field(..., gt=0)
     duration: int = Field(..., gt=0)  # minutes
 
 
 class EmulatorSpinupRequest(BaseModel):
-    emulators: List[EmulatorSpec]
+    emulators: list[EmulatorSpec]
 
     @field_validator("emulators")
     @classmethod
@@ -264,13 +295,20 @@ class EmulatorSpinupRequest(BaseModel):
 
 
 # Keep the legacy orm_mode setup from Pydantic v1 (harmless warning in v2)
-for model in [UserCreate, UserUpdate, AgentCreate, AgentUpdate, ThirdPartyAppCreate, ThirdPartyAppUpdate]:
+for model in [
+    UserCreate,
+    UserUpdate,
+    AgentCreate,
+    AgentUpdate,
+    ThirdPartyAppCreate,
+    ThirdPartyAppUpdate,
+]:
     model.Config = type("Config", (), {"orm_mode": True})
 
 
 class AgentSummary(BaseModel):
     id: str
-    name: Optional[str] = None
+    name: str | None = None
 
 
 class AgentPoint(BaseModel):
@@ -280,4 +318,4 @@ class AgentPoint(BaseModel):
 
 class AgentSeries(BaseModel):
     agent_id: str
-    points: List[AgentPoint] = []
+    points: list[AgentPoint] = []

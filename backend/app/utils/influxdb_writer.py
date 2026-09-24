@@ -1,10 +1,13 @@
 # utils/influxdb_writer.py
 
+import logging
+from datetime import datetime
+
 from influxdb_client import InfluxDBClient, Point
 from influxdb_client.client.write_api import SYNCHRONOUS
+
 from app.config import settings
-from datetime import datetime
-import logging
+
 
 class InfluxDBWriter:
     def __init__(self):
@@ -12,7 +15,7 @@ class InfluxDBWriter:
         self.client = InfluxDBClient(
             url=settings.influxdb_url,
             token=settings.influxdb_token,
-            org=settings.influxdb_org
+            org=settings.influxdb_org,
         )
         self.bucket = settings.influxdb_bucket
         self.write_api = self.client.write_api(write_options=SYNCHRONOUS)
@@ -23,10 +26,12 @@ class InfluxDBWriter:
             point = Point(measurement).tag("source", "agent").time(datetime.utcnow())
             for key, value in data.items():
                 point = point.field(key, value)
-            
+
             # Write the point to the specified bucket
             self.write_api.write(bucket=self.bucket, record=point)
-            logging.info(f"Data written to InfluxDB: {data}, Measurement: {measurement}")
+            logging.info(
+                f"Data written to InfluxDB: {data}, Measurement: {measurement}"
+            )
         except Exception as e:
             logging.error(f"Failed to write data to InfluxDB: {e}")
 

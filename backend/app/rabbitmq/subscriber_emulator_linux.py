@@ -4,10 +4,10 @@ import logging
 import os
 import shutil
 import subprocess
-from typing import Any, Dict, List, Optional
+from typing import Any
 
-from app.rabbitmq.consumer import RabbitMQConsumer
 from app.database import mark_agents_started  # stamps emulator_started_at for agents
+from app.rabbitmq.consumer import RabbitMQConsumer
 
 # Optional override via env:
 ANSIBLE_PLAYBOOK_CMD = os.getenv("ANSIBLE_PLAYBOOK_CMD", "ansible-playbook")
@@ -101,7 +101,9 @@ class EmulatorTaskSubscriberLinux:
             raise ValueError(f"Unsupported access point type: {ap_type}")
         return mapping[ap_type]
 
-    def _run_playbook(self, playbook_filename: str, extra_vars: Dict[str, Any]) -> subprocess.CompletedProcess:
+    def _run_playbook(
+        self, playbook_filename: str, extra_vars: dict[str, Any]
+    ) -> subprocess.CompletedProcess:
         playbook_path = os.path.join(self.playbooks_dir, playbook_filename)
         if not os.path.isfile(playbook_path):
             raise FileNotFoundError(f"Playbook not found: {playbook_path}")
@@ -109,9 +111,12 @@ class EmulatorTaskSubscriberLinux:
         # Use in-memory localhost inventory and local connection to avoid inventory warnings.
         cmd = [
             self.ansible_bin,
-            "-i", "localhost,",
-            "-c", "local",
-            "-e", "ansible_python_interpreter=/usr/bin/python3",
+            "-i",
+            "localhost,",
+            "-c",
+            "local",
+            "-e",
+            "ansible_python_interpreter=/usr/bin/python3",
             playbook_path,
             "--extra-vars",
             json.dumps(extra_vars),
@@ -124,12 +129,16 @@ class EmulatorTaskSubscriberLinux:
     def on_message(self, payload: Any) -> None:
         try:
             if not isinstance(payload, dict):
-                payload = json.loads(payload.decode("utf-8") if isinstance(payload, (bytes, bytearray)) else payload)
+                payload = json.loads(
+                    payload.decode("utf-8")
+                    if isinstance(payload, (bytes, bytearray))
+                    else payload
+                )
 
             self.logger.info("Received message: %s", payload)
 
-            job_number: Optional[str] = payload.get("job_number")
-            emulators: List[Dict[str, Any]] = payload.get("emulators", [])
+            job_number: str | None = payload.get("job_number")
+            emulators: list[dict[str, Any]] = payload.get("emulators", [])
 
             for emu in emulators:
                 ap_type = emu.get("access_point_type")
@@ -189,7 +198,9 @@ class EmulatorTaskSubscriberLinux:
     # ---------- runner ----------
 
     def run(self):
-        self.logger.info("Starting EmulatorTaskSubscriberLinux on queue '%s'…", self.queue_name)
+        self.logger.info(
+            "Starting EmulatorTaskSubscriberLinux on queue '%s'…", self.queue_name
+        )
         self.consumer.consume(self.on_message)
 
 

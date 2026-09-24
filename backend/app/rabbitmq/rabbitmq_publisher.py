@@ -42,7 +42,9 @@ class RabbitMQPublisher:
         self.channel = self.connection.channel()
         if not self.channel:
             raise RuntimeError("RabbitMQ channel could not be created")
-        self.channel.exchange_declare(exchange=self.exchange, exchange_type="direct", durable=True)
+        self.channel.exchange_declare(
+            exchange=self.exchange, exchange_type="direct", durable=True
+        )
         logger.info("RabbitMQ channel ready on exchange '%s'.", self.exchange)
 
     def publish(self, routing_key: str, message: dict):
@@ -59,9 +61,13 @@ class RabbitMQPublisher:
                 exchange=self.exchange,
                 routing_key=routing_key,
                 body=json.dumps(message),
-                properties=pika.BasicProperties(content_type="application/json", delivery_mode=2),
+                properties=pika.BasicProperties(
+                    content_type="application/json", delivery_mode=2
+                ),
             )
-            logger.info("Published to '%s' with routing key '%s'.", self.exchange, routing_key)
+            logger.info(
+                "Published to '%s' with routing key '%s'.", self.exchange, routing_key
+            )
         except Exception as e:
             # Drop the channel so the next call reconnects rather than reusing a dead one.
             self.channel = None

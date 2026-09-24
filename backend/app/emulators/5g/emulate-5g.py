@@ -29,10 +29,10 @@ import requests
 
 # Defaults (can be overridden by CLI or env)
 TOKEN_URL = os.getenv("TOKEN_URL", "http://backend/api/v1/token/?login_type=agent")
-POST_URL  = os.getenv("POST_URL",  "http://backend/api/v1/agent_update/update")
+POST_URL = os.getenv("POST_URL", "http://backend/api/v1/agent_update/update")
 
-PUBLISH_INTERVAL   = 5   # seconds
-REFRESH_THRESHOLD  = 30  # seconds remaining → refresh/re-login
+PUBLISH_INTERVAL = 5  # seconds
+REFRESH_THRESHOLD = 30  # seconds remaining → refresh/re-login
 
 
 def _log(msg: str) -> None:
@@ -74,7 +74,10 @@ def _ensure_token(tokens: dict, ap_id: str, password: str, token_url: str) -> di
         # Try refresh if we have a refresh_token; otherwise re-login
         if tokens.get("refresh_token"):
             try:
-                data = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"]}
+                data = {
+                    "grant_type": "refresh_token",
+                    "refresh_token": tokens["refresh_token"],
+                }
                 headers = {"Content-Type": "application/x-www-form-urlencoded"}
                 r = requests.post(token_url, data=data, headers=headers, timeout=10)
                 r.raise_for_status()
@@ -85,7 +88,9 @@ def _ensure_token(tokens: dict, ap_id: str, password: str, token_url: str) -> di
                     tokens = {
                         "access_token": access,
                         "token_type": tok.get("token_type", "bearer"),
-                        "refresh_token": tok.get("refresh_token", tokens["refresh_token"]),
+                        "refresh_token": tok.get(
+                            "refresh_token", tokens["refresh_token"]
+                        ),
                         "expires_at": datetime.utcnow() + timedelta(seconds=expires_in),
                     }
                     return tokens
@@ -123,8 +128,16 @@ def build_5g_payload(ap_id: str, lat: float, lon: float, devices: int) -> dict:
 
 
 # ---------- MAIN LOOP ----------
-def run(ap_id: str, password: str, lat: float, lon: float, devices: int,
-        duration_minutes: int, token_url: str, post_url: str) -> None:
+def run(
+    ap_id: str,
+    password: str,
+    lat: float,
+    lon: float,
+    devices: int,
+    duration_minutes: int,
+    token_url: str,
+    post_url: str,
+) -> None:
     _log(f"TOKEN_URL: {token_url}")
     _log(f"POST_URL:  {post_url}")
 
@@ -188,7 +201,7 @@ def main():
 
     # normalize URLs
     token_url = (args.token_url or TOKEN_URL).strip()
-    post_url  = (args.post_url  or POST_URL).strip()
+    post_url = (args.post_url or POST_URL).strip()
 
     run(
         ap_id=args.ap_id,

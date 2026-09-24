@@ -9,4 +9,5 @@ class Settings:
     update_interval: int = 10  # Time in seconds
     token_refresh_threshold: int = 30  # Time in seconds before token expiry to refresh
 
+
 settings = Settings()

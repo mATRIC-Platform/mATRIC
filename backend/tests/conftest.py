@@ -29,7 +29,9 @@ os.environ.setdefault("POSTGRES_PASSWORD", "testing")
 os.environ.setdefault("POSTGRES_HOST", "localhost")
 os.environ.setdefault("POSTGRES_PORT", "5432")
 os.environ.setdefault("POSTGRES_NAME", "test")
-os.environ.setdefault("JWT_SECRET_KEY", "testing-only-not-a-real-key-padded-to-32-bytes")
+os.environ.setdefault(
+    "JWT_SECRET_KEY", "testing-only-not-a-real-key-padded-to-32-bytes"
+)
 os.environ.setdefault("ADMIN_EMAIL", "admin@example.com")
 os.environ.setdefault("RABBITMQ_HOST", "localhost")
 os.environ.setdefault("RABBITMQ_PORT", "5672")
@@ -70,7 +72,9 @@ sqlite3.register_adapter(uuid.UUID, str)
 # back as "{admin}" and why the role checks are substring tests. SQLite does
 # not adapt lists, so the same representation is produced here to keep test
 # behaviour identical to a deployment.
-sqlite3.register_adapter(list, lambda values: "{" + ",".join(str(v) for v in values) + "}")
+sqlite3.register_adapter(
+    list, lambda values: "{" + ",".join(str(v) for v in values) + "}"
+)
 
 from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.dialects.postgresql import UUID  # noqa: E402

@@ -1,26 +1,26 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, status
 import jwt
+from fastapi import APIRouter, Depends, HTTPException, status
 from jwt import PyJWTError
 from sqlalchemy.orm import Session
-from typing import List
+
+from ..auth import auth_manager, get_current_user
+from ..config import settings
 from ..database import DatabaseManager
 from ..dependencies import get_db
-from ..config import settings
 from ..models import (
-    UserPublic,
-    UserProfileUpdate,
     PasswordChange,
     PasswordRecoveryRequest,
     PasswordReset,
+    TokenData,
     UserCreate,
+    UserProfileUpdate,
+    UserPublic,
     UserRegister,
     UserUpdate,
-    TokenData,
 )
 from ..utils.mailer import send_reset_password_email
-from ..auth import get_current_user, auth_manager
 
 router = APIRouter()
 
@@ -32,7 +32,7 @@ router = APIRouter()
 @router.post("/public", response_model=TokenData, openapi_extra={"security": []})
 async def create_first_user(user: UserCreate, db: Session = Depends(get_db)):
     db_manager = DatabaseManager(db)
-    admin_exists = any('admin' in (u.roles or '') for u in db_manager.get_all_users())
+    admin_exists = any("admin" in (u.roles or "") for u in db_manager.get_all_users())
     if admin_exists:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -79,7 +79,9 @@ async def register_user(user: UserRegister, db: Session = Depends(get_db)):
 # carries a fingerprint of the current password hash, which makes every issued
 # token invalid the moment the password changes.
 @router.post("/password-recovery", response_model=dict, openapi_extra={"security": []})
-async def recover_password(request: PasswordRecoveryRequest, db: Session = Depends(get_db)):
+async def recover_password(
+    request: PasswordRecoveryRequest, db: Session = Depends(get_db)
+):
     db_manager = DatabaseManager(db)
     user = db_manager.get_user(request.username)
     if user:
@@ -130,10 +132,16 @@ async def reset_password(request: PasswordReset, db: Session = Depends(get_db)):
 
 
 @router.post("/", response_model=TokenData)
-async def create_user(user: UserCreate, db: Session = Depends(get_db),
-                      current_user: TokenData = Depends(get_current_user)):
-    if 'admin' not in current_user.roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to create users")
+async def create_user(
+    user: UserCreate,
+    db: Session = Depends(get_db),
+    current_user: TokenData = Depends(get_current_user),
+):
+    if "admin" not in current_user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to create users",
+        )
 
     db_manager = DatabaseManager(db)
     existing_user = db_manager.get_user(user.username)
@@ -147,13 +155,20 @@ async def create_user(user: UserCreate, db: Session = Depends(get_db),
 
 
 @router.put("/{username}", response_model=UserPublic)
-async def update_user(username: str, user: UserUpdate, db: Session = Depends(get_db),
-                      current_user: TokenData = Depends(get_current_user)):
+async def update_user(
+    username: str,
+    user: UserUpdate,
+    db: Session = Depends(get_db),
+    current_user: TokenData = Depends(get_current_user),
+):
     """An administrator changes an account: password, roles, disabled or
     enabled, or renewed so that an expired account may log in again. Nothing
     here deletes anything."""
-    if 'admin' not in current_user.roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to update users")
+    if "admin" not in current_user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to update users",
+        )
 
     db_manager = DatabaseManager(db)
     password_hash = auth_manager.hash_password(user.password) if user.password else None
@@ -166,10 +181,16 @@ async def update_user(username: str, user: UserUpdate, db: Session = Depends(get
 
 
 @router.delete("/{username}", response_model=dict)
-async def delete_user(username: str, db: Session = Depends(get_db),
-                      current_user: TokenData = Depends(get_current_user)):
-    if 'admin' not in current_user.roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete users")
+async def delete_user(
+    username: str,
+    db: Session = Depends(get_db),
+    current_user: TokenData = Depends(get_current_user),
+):
+    if "admin" not in current_user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to delete users",
+        )
 
     db_manager = DatabaseManager(db)
     success = db_manager.delete_user(username)
@@ -179,7 +200,9 @@ async def delete_user(username: str, db: Session = Depends(get_db),
 
 
 @router.get("/me", response_model=UserPublic)
-async def read_users_me(current_user: TokenData = Depends(get_current_user), db: Session = Depends(get_db)):
+async def read_users_me(
+    current_user: TokenData = Depends(get_current_user), db: Session = Depends(get_db)
+):
     """The caller's own account, with the profile fields."""
     user = DatabaseManager(db).get_user(current_user.username)
     if not user:
@@ -212,16 +235,27 @@ async def change_password_me(
     """Change the caller's own password, given the current one."""
     db_manager = DatabaseManager(db)
     user = db_manager.get_user(current_user.username)
-    if not user or not auth_manager.verify_password(change.current_password, user.password_hash):
+    if not user or not auth_manager.verify_password(
+        change.current_password, user.password_hash
+    ):
         raise HTTPException(status_code=400, detail="The current password is incorrect")
     if change.current_password == change.new_password:
-        raise HTTPException(status_code=400, detail="The new password must differ from the current one")
-    db_manager.update_user(current_user.username, password_hash=auth_manager.hash_password(change.new_password))
+        raise HTTPException(
+            status_code=400, detail="The new password must differ from the current one"
+        )
+    db_manager.update_user(
+        current_user.username,
+        password_hash=auth_manager.hash_password(change.new_password),
+    )
     return {"message": "Password updated"}
 
 
 @router.get("/{username}", response_model=UserPublic)
-async def get_user(username: str, db: Session = Depends(get_db), current_user: TokenData = Depends(get_current_user)):
+async def get_user(
+    username: str,
+    db: Session = Depends(get_db),
+    current_user: TokenData = Depends(get_current_user),
+):
     db_manager = DatabaseManager(db)
     user = db_manager.get_user(username)
     if not user:
@@ -229,10 +263,14 @@ async def get_user(username: str, db: Session = Depends(get_db), current_user: T
     return user
 
 
-@router.get("/", response_model=List[UserPublic])
-async def list_users(db: Session = Depends(get_db), current_user: TokenData = Depends(get_current_user)):
-    if 'admin' not in current_user.roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to list users")
+@router.get("/", response_model=list[UserPublic])
+async def list_users(
+    db: Session = Depends(get_db), current_user: TokenData = Depends(get_current_user)
+):
+    if "admin" not in current_user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to list users"
+        )
 
     db_manager = DatabaseManager(db)
     users = db_manager.get_all_users()

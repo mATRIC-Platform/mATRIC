@@ -17,7 +17,9 @@ def require_callback_token(x_callback_token: str | None = Header(default=None)) 
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Callbacks are not configured; set CALLBACK_TOKEN",
         )
-    if not x_callback_token or not hmac.compare_digest(x_callback_token, settings.callback_token):
+    if not x_callback_token or not hmac.compare_digest(
+        x_callback_token, settings.callback_token
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="A valid callback token is required",

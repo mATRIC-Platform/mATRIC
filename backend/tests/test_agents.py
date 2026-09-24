@@ -214,6 +214,7 @@ class TestAgentAuthentication:
         )
         assert response.status_code == 401
 
+
 class TestNoPublicAgentRegistration:
     """Agents are registered by administrators only.
 

@@ -1,17 +1,17 @@
-from sqlalchemy.orm import Session
+from collections.abc import Iterable
+from datetime import datetime, timezone
+from typing import Any
+
 from fastapi import Depends
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from .config import settings
-from .models import User as UserModel, UserCreate, UserUpdate
-from .models import Agents as AgentModel
-from .models import ThirdPartyApps as ThirdPartyAppModel
+from sqlalchemy.orm import Session
+
 # from .database_session import SessionLocal, Base
 from app.models import AgentCommand  # For conflict resolution
-from datetime import datetime, timezone
+
 from .dependencies import get_db
-from typing import Iterable, Union, List, Dict, Any
+from .models import Agents as AgentModel
+from .models import ThirdPartyApps as ThirdPartyAppModel
+from .models import User as UserModel
 
 
 def get_db_manager(db: Session = Depends(get_db)):
@@ -27,7 +27,9 @@ class DatabaseManager:
         return self.db.query(UserModel).filter(UserModel.username == username).first()
 
     def add_user(self, username: str, password_hash: str, roles: list, **profile):
-        new_user = UserModel(username=username, password_hash=password_hash, roles=roles, **profile)
+        new_user = UserModel(
+            username=username, password_hash=password_hash, roles=roles, **profile
+        )
         self.db.add(new_user)
         self.db.commit()
         self.db.refresh(new_user)
@@ -45,8 +47,14 @@ class DatabaseManager:
         self.db.refresh(user)
         return user
 
-    def update_user(self, username: str, password_hash: str = None, roles: list = None,
-                    is_active: bool = None, renew: bool = False):
+    def update_user(
+        self,
+        username: str,
+        password_hash: str = None,
+        roles: list = None,
+        is_active: bool = None,
+        renew: bool = False,
+    ):
         user = self.get_user(username)
         if not user:
             return None
@@ -58,6 +66,7 @@ class DatabaseManager:
             user.is_active = is_active
         if renew:
             from datetime import datetime, timezone
+
             user.created_at = datetime.now(timezone.utc)
         self.db.commit()
         self.db.refresh(user)
@@ -82,13 +91,20 @@ class DatabaseManager:
         return self.db.query(AgentModel).filter(AgentModel.ap_id == username).first()
 
     def add_agent(self, ap_id: str, password_hash: str, configuration: dict):
-        new_agent = AgentModel(ap_id=ap_id, password_hash=password_hash, configuration=configuration, onboard=False)
+        new_agent = AgentModel(
+            ap_id=ap_id,
+            password_hash=password_hash,
+            configuration=configuration,
+            onboard=False,
+        )
         self.db.add(new_agent)
         self.db.commit()
         self.db.refresh(new_agent)
         return new_agent
 
-    def update_agent(self, ap_id: str, configuration: dict = None, supported_commands: list = None):
+    def update_agent(
+        self, ap_id: str, configuration: dict = None, supported_commands: list = None
+    ):
         agent = self.get_agent(ap_id)
         if not agent:
             return None
@@ -117,16 +133,24 @@ class DatabaseManager:
 
     # Third-party app operations
     def get_third_party_app(self, app_name: str):
-        return self.db.query(ThirdPartyAppModel).filter(ThirdPartyAppModel.app_name == app_name).first()
+        return (
+            self.db.query(ThirdPartyAppModel)
+            .filter(ThirdPartyAppModel.app_name == app_name)
+            .first()
+        )
 
     def add_third_party_app(self, app_name: str, api_key: str, permissions: dict):
-        new_app = ThirdPartyAppModel(app_name=app_name, api_key=api_key, permissions=permissions)
+        new_app = ThirdPartyAppModel(
+            app_name=app_name, api_key=api_key, permissions=permissions
+        )
         self.db.add(new_app)
         self.db.commit()
         self.db.refresh(new_app)
         return new_app
 
-    def update_third_party_app(self, app_name: str, api_key: str = None, permissions: dict = None):
+    def update_third_party_app(
+        self, app_name: str, api_key: str = None, permissions: dict = None
+    ):
         app = self.get_third_party_app(app_name)
         if not app:
             return None
@@ -166,16 +190,12 @@ class DatabaseManager:
         Saves a new command sent to the agent into the database.
         """
         now = datetime.utcnow()
-        new_command = AgentCommand(
-            agent_id=agent_id,
-            timestamp=now,
-            command=command
-        )
+        new_command = AgentCommand(agent_id=agent_id, timestamp=now, command=command)
         self.db.add(new_command)
         self.db.commit()
 
 
-def mark_agents_started(agents_or_ap_ids: Iterable[Union[str, Dict[str, Any]]]) -> int:
+def mark_agents_started(agents_or_ap_ids: Iterable[str | dict[str, Any]]) -> int:
     """
     Stamp emulator_started_at = now() (UTC) for the given agents.
 
@@ -186,7 +206,7 @@ def mark_agents_started(agents_or_ap_ids: Iterable[Union[str, Dict[str, Any]]]) 
     Returns: count of agents updated.
     """
     # Collect ap_ids
-    ap_ids: List[str] = []
+    ap_ids: list[str] = []
     for item in agents_or_ap_ids or []:
         if isinstance(item, str):
             ap_ids.append(item)

@@ -6,8 +6,8 @@ import logging
 from datetime import datetime
 
 from app.rabbitmq.consumer import RabbitMQConsumer
-from app.utils.influxdb_reader import InfluxDBReader
 from app.utils.http_callback import send_callback
+from app.utils.influxdb_reader import InfluxDBReader
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -53,9 +53,7 @@ class SubscriberAgentData:
             # Serialize datetime objects in the data
             def serialize_data(record):
                 return {
-                    key: (
-                        value.isoformat() if isinstance(value, datetime) else value
-                    )
+                    key: (value.isoformat() if isinstance(value, datetime) else value)
                     for key, value in record.items()
                 }
 
@@ -69,9 +67,7 @@ class SubscriberAgentData:
             resp = send_callback(job_number, CALLBACK_URL, serialized_data)
 
             if resp is None:
-                self.logger.error(
-                    f"HTTP callback failed for job_number={job_number}"
-                )
+                self.logger.error(f"HTTP callback failed for job_number={job_number}")
             else:
                 self.logger.info(
                     f"HTTP callback succeeded for job_number={job_number}: {resp}"

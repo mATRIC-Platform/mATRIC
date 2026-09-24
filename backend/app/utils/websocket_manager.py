@@ -1,10 +1,10 @@
-from typing import Dict
 from fastapi import WebSocket
+
 
 class WebSocketManager:
     def __init__(self) -> None:
         # job_number -> websocket
-        self.active_connections: Dict[str, WebSocket] = {}
+        self.active_connections: dict[str, WebSocket] = {}
 
     async def connect(self, job_number: str, websocket: WebSocket) -> None:
         """

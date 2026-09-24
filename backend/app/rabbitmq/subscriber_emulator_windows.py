@@ -1,13 +1,16 @@
-import logging
 import json
-import subprocess
+import logging
 import os
 import re
+import subprocess
+
 from app.rabbitmq.consumer import RabbitMQConsumer
 from app.utils.http_callback import send_callback
 
 # Define constants
 EMULATOR_CALLBACK_URL = "http://localhost:8000/callback/emulator"
+
+
 # The playbook directory as seen from WSL. Set PLAYBOOKS_DIR in the
 # environment to override; the default is the playbooks folder beside this
 # package, expressed as a WSL path when the repository lives on a Windows drive.
@@ -38,7 +41,7 @@ class EmulatorTaskSubscriberWindows:
         """
         try:
             # Decode the message body
-            task_data = json.loads(body.decode('utf-8'))
+            task_data = json.loads(body.decode("utf-8"))
             self.logger.info(f"Received message: {task_data}")
 
             job_number = task_data.get("job_number")
@@ -51,7 +54,9 @@ class EmulatorTaskSubscriberWindows:
                 num_devices = emulator.get("num_devices")
                 duration = emulator.get("duration")
 
-                self.logger.info(f"Processing task {job_number} for {access_point_type} emulator")
+                self.logger.info(
+                    f"Processing task {job_number} for {access_point_type} emulator"
+                )
 
                 # Get the appropriate playbook
                 playbook = self.get_playbook(access_point_type)
@@ -78,7 +83,9 @@ class EmulatorTaskSubscriberWindows:
 
                 # Check for successful execution
                 if result.returncode == 0:
-                    self.logger.info(f"Playbook executed successfully for job {job_number}")
+                    self.logger.info(
+                        f"Playbook executed successfully for job {job_number}"
+                    )
                     # Send success callback
                     payload = {
                         "job_number": job_number,
@@ -103,7 +110,9 @@ class EmulatorTaskSubscriberWindows:
             self.logger.error(f"Error processing task: {str(e)}")
             # Send failure callback
             payload = {
-                "job_number": task_data.get("job_number") if "task_data" in locals() else None,
+                "job_number": task_data.get("job_number")
+                if "task_data" in locals()
+                else None,
                 "status": "failed",
                 "error": str(e),
             }

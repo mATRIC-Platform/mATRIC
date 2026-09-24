@@ -39,11 +39,10 @@ import json
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import requests
 import websockets
-
 
 CONFIG_FILE_NAME = "xapp_settings.json"
 
@@ -51,6 +50,7 @@ CONFIG_FILE_NAME = "xapp_settings.json"
 # =========================
 # Settings / Config
 # =========================
+
 
 @dataclass
 class XAppSettings:
@@ -86,16 +86,10 @@ class XAppSettings:
             app_username=data.get("app_username", ""),
             app_password=data.get("app_password", ""),
             log_dir=Path(data.get("log_dir", "logs")),
-            websocket_timeout_seconds=int(
-                data.get("websocket_timeout_seconds", 60)
-            ),
+            websocket_timeout_seconds=int(data.get("websocket_timeout_seconds", 60)),
             agent_id=data.get("agent_id", "agent1"),
-            agent_start_time=data.get(
-                "agent_start_time", "2025-11-19T00:00:00Z"
-            ),
-            agent_end_time=data.get(
-                "agent_end_time", "2025-11-19T23:59:59Z"
-            ),
+            agent_start_time=data.get("agent_start_time", "2025-11-19T00:00:00Z"),
+            agent_end_time=data.get("agent_end_time", "2025-11-19T23:59:59Z"),
             agent_command=data.get("agent_command", "turn-on"),
             send_command_path=data.get("send_command_path", "/api/v1/send_command"),
         )
@@ -104,6 +98,7 @@ class XAppSettings:
 # =========================
 # Core XAPP class
 # =========================
+
 
 class MatricXApp:
     def __init__(self, settings: XAppSettings):
@@ -119,9 +114,7 @@ class MatricXApp:
         fh = logging.FileHandler(log_file, encoding="utf-8")
         fh.setLevel(logging.INFO)
         fh.setFormatter(
-            logging.Formatter(
-                "%(asctime)s [%(levelname)s] %(name)s - %(message)s"
-            )
+            logging.Formatter("%(asctime)s [%(levelname)s] %(name)s - %(message)s")
         )
         self.logger.addHandler(fh)
 
@@ -133,7 +126,7 @@ class MatricXApp:
         self.logger.info("MatricXApp initialized with settings: %s", settings)
 
         # Auth state
-        self._access_token: Optional[str] = None
+        self._access_token: str | None = None
 
     # ---------- Auth helpers ----------
 
@@ -171,7 +164,7 @@ class MatricXApp:
 
         try:
             resp.raise_for_status()
-        except requests.HTTPError as e:
+        except requests.HTTPError:
             self.logger.error(
                 "Token HTTP error %s: %s", resp.status_code, resp.text[:500]
             )
@@ -187,9 +180,7 @@ class MatricXApp:
         token_type = payload.get("token_type", "bearer")
 
         if not access_token:
-            self.logger.error(
-                "Token response missing access_token: %s", payload
-            )
+            self.logger.error("Token response missing access_token: %s", payload)
             raise RuntimeError("Token endpoint did not return access_token")
 
         if token_type.lower() != "bearer":
@@ -208,9 +199,9 @@ class MatricXApp:
 
     # ---------- HTTP helpers ----------
 
-    def _make_headers(self) -> Dict[str, str]:
+    def _make_headers(self) -> dict[str, str]:
         token = self._ensure_token()
-        headers: Dict[str, str] = {
+        headers: dict[str, str] = {
             "Accept": "application/json",
             "Authorization": f"Bearer {token}",
         }
@@ -242,10 +233,8 @@ class MatricXApp:
 
         try:
             resp.raise_for_status()
-        except requests.HTTPError as e:
-            self.logger.error(
-                "HTTP error %s: %s", resp.status_code, resp.text[:500]
-            )
+        except requests.HTTPError:
+            self.logger.error("HTTP error %s: %s", resp.status_code, resp.text[:500])
             raise
 
         try:
@@ -256,9 +245,7 @@ class MatricXApp:
 
         job_number = payload.get("job_number")
         if not job_number:
-            self.logger.error(
-                "mATRIC response missing 'job_number': %s", payload
-            )
+            self.logger.error("mATRIC response missing 'job_number': %s", payload)
             raise RuntimeError("mATRIC did not return job_number")
 
         self.logger.info("Received job_number (all agents): %s", job_number)
@@ -277,7 +264,7 @@ class MatricXApp:
 
     async def wait_for_agent_list_over_ws(
         self, job_number: str
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """
         Step 1b: Open WebSocket and wait for the list of agents.
         """
@@ -297,9 +284,7 @@ class MatricXApp:
                         timeout=self.settings.websocket_timeout_seconds,
                     )
                 except asyncio.TimeoutError:
-                    self.logger.error(
-                        "Timed out waiting for agent list on WebSocket."
-                    )
+                    self.logger.error("Timed out waiting for agent list on WebSocket.")
                     raise
 
                 self.logger.info("Received message from WebSocket (all agents).")
@@ -325,7 +310,7 @@ class MatricXApp:
     def _write_agents_to_file(
         self,
         job_number: str,
-        agents: List[Dict[str, Any]],
+        agents: list[dict[str, Any]],
     ) -> Path:
         """
         Store the agent list into a JSON file.
@@ -404,7 +389,7 @@ class MatricXApp:
 
         try:
             resp.raise_for_status()
-        except requests.HTTPError as e:
+        except requests.HTTPError:
             self.logger.error(
                 "Agent data HTTP error %s: %s",
                 resp.status_code,
@@ -422,9 +407,7 @@ class MatricXApp:
 
         job_number = payload.get("job_number")
         if not job_number:
-            self.logger.error(
-                "agent_data response missing 'job_number': %s", payload
-            )
+            self.logger.error("agent_data response missing 'job_number': %s", payload)
             raise RuntimeError("agent_data endpoint did not return job_number")
 
         self.logger.info(
@@ -473,9 +456,7 @@ class MatricXApp:
                         timeout=self.settings.websocket_timeout_seconds,
                     )
                 except asyncio.TimeoutError:
-                    self.logger.error(
-                        "Timed out waiting for agent data on WebSocket."
-                    )
+                    self.logger.error("Timed out waiting for agent data on WebSocket.")
                     raise
 
                 self.logger.info("Received message from WebSocket (agent data).")
@@ -512,8 +493,7 @@ class MatricXApp:
         """
         safe_agent_id = agent_id.replace("/", "_").replace(" ", "_")
         file_path = (
-            self.settings.log_dir
-            / f"agent_data_{safe_agent_id}_{job_number}.json"
+            self.settings.log_dir / f"agent_data_{safe_agent_id}_{job_number}.json"
         )
         self.logger.info(
             "Writing agent '%s' data for job_number=%s to %s",
@@ -612,6 +592,7 @@ class MatricXApp:
 # =========================
 # Entrypoint
 # =========================
+
 
 async def _main_async() -> None:
     config_path = Path.cwd() / CONFIG_FILE_NAME

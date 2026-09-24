@@ -98,7 +98,10 @@ class TestSignup:
     def test_ignores_any_roles_supplied_by_the_caller(self, client):
         response = client.post(
             "/api/v1/users/signup",
-            json={**signup_body("sneaky@example.com", "testing1234"), "roles": ["admin"]},
+            json={
+                **signup_body("sneaky@example.com", "testing1234"),
+                "roles": ["admin"],
+            },
         )
         assert response.status_code == 200
         assert "admin" not in response.json()["roles"]
@@ -137,12 +140,16 @@ class TestUserEndpointAuthorisation:
         make_user()
         assert client.get("/api/v1/users/").status_code == 401
 
-    def test_listing_users_refuses_standard_users(self, client, make_user, auth_headers):
+    def test_listing_users_refuses_standard_users(
+        self, client, make_user, auth_headers
+    ):
         credentials = make_user()
         response = client.get("/api/v1/users/", headers=auth_headers(credentials))
         assert response.status_code == 403
 
-    def test_listing_users_allows_administrators(self, client, make_admin, auth_headers):
+    def test_listing_users_allows_administrators(
+        self, client, make_admin, auth_headers
+    ):
         credentials = make_admin()
         response = client.get("/api/v1/users/", headers=auth_headers(credentials))
         assert response.status_code == 200
@@ -317,14 +324,19 @@ class TestPasswordRecovery:
         assert response.status_code == 400
         assert "8 characters" in response.json()["detail"]
 
+
 class TestProfile:
     """Registration records who the person is, and they may amend it later."""
 
     def test_the_profile_is_stored_at_registration(self, client, auth_headers):
-        client.post("/api/v1/users/signup", json=signup_body("ada@example.com", "testing1234"))
+        client.post(
+            "/api/v1/users/signup", json=signup_body("ada@example.com", "testing1234")
+        )
         response = client.get(
             "/api/v1/users/me",
-            headers=auth_headers({"username": "ada@example.com", "password": "testing1234"}),
+            headers=auth_headers(
+                {"username": "ada@example.com", "password": "testing1234"}
+            ),
         )
         body = response.json()
         assert body["first_name"] == "Ada"
@@ -335,7 +347,8 @@ class TestProfile:
 
     def test_the_optional_fields_may_be_left_out(self, client):
         body = signup_body("ada@example.com", "testing1234")
-        del body["phone"]; del body["organisation"]
+        del body["phone"]
+        del body["organisation"]
         assert client.post("/api/v1/users/signup", json=body).status_code == 200
 
     def test_the_required_fields_may_not(self, client):
@@ -354,17 +367,29 @@ class TestProfile:
         assert response.json()["organisation"] == "Somewhere else"
 
     def test_amending_leaves_unmentioned_fields_alone(self, client, auth_headers):
-        client.post("/api/v1/users/signup", json=signup_body("ada@example.com", "testing1234"))
-        headers = auth_headers({"username": "ada@example.com", "password": "testing1234"})
-        client.patch("/api/v1/users/me", headers=headers, json={"phone": "+44 117 222 2222"})
+        client.post(
+            "/api/v1/users/signup", json=signup_body("ada@example.com", "testing1234")
+        )
+        headers = auth_headers(
+            {"username": "ada@example.com", "password": "testing1234"}
+        )
+        client.patch(
+            "/api/v1/users/me", headers=headers, json={"phone": "+44 117 222 2222"}
+        )
         body = client.get("/api/v1/users/me", headers=headers).json()
         assert body["first_name"] == "Ada"
         assert body["phone"] == "+44 117 222 2222"
 
-    def test_the_address_and_roles_cannot_be_changed_this_way(self, client, make_user, auth_headers):
+    def test_the_address_and_roles_cannot_be_changed_this_way(
+        self, client, make_user, auth_headers
+    ):
         credentials = make_user()
         headers = auth_headers(credentials)
-        client.patch("/api/v1/users/me", headers=headers, json={"username": "other@example.com", "roles": ["admin"]})
+        client.patch(
+            "/api/v1/users/me",
+            headers=headers,
+            json={"username": "other@example.com", "roles": ["admin"]},
+        )
         body = client.get("/api/v1/users/me", headers=headers).json()
         assert body["username"] == credentials["username"]
         assert "admin" not in body["roles"]
@@ -376,18 +401,27 @@ class TestProfile:
 class TestChangePassword:
     """A user changes their own password by proving they know the current one."""
 
-    def test_the_password_is_changed_when_the_current_one_is_right(self, client, make_user, auth_headers):
+    def test_the_password_is_changed_when_the_current_one_is_right(
+        self, client, make_user, auth_headers
+    ):
         credentials = make_user()
         headers = auth_headers(credentials)
         response = client.patch(
             "/api/v1/users/me/password",
             headers=headers,
-            json={"current_password": credentials["password"], "new_password": "replacement1234"},
+            json={
+                "current_password": credentials["password"],
+                "new_password": "replacement1234",
+            },
         )
         assert response.status_code == 200
-        assert auth_headers({"username": credentials["username"], "password": "replacement1234"})
+        assert auth_headers(
+            {"username": credentials["username"], "password": "replacement1234"}
+        )
 
-    def test_the_wrong_current_password_is_refused(self, client, make_user, auth_headers):
+    def test_the_wrong_current_password_is_refused(
+        self, client, make_user, auth_headers
+    ):
         headers = auth_headers(make_user())
         response = client.patch(
             "/api/v1/users/me/password",
@@ -410,7 +444,10 @@ class TestChangePassword:
         response = client.patch(
             "/api/v1/users/me/password",
             headers=auth_headers(credentials),
-            json={"current_password": credentials["password"], "new_password": credentials["password"]},
+            json={
+                "current_password": credentials["password"],
+                "new_password": credentials["password"],
+            },
         )
         assert response.status_code == 400
 
@@ -422,7 +459,10 @@ class TestAccountExpiry:
         return client.post(
             "/api/v1/token/",
             params={"login_type": "user"},
-            data={"username": credentials["username"], "password": credentials["password"]},
+            data={
+                "username": credentials["username"],
+                "password": credentials["password"],
+            },
         )
 
     def _age(self, db_manager, username, days):
@@ -437,7 +477,9 @@ class TestAccountExpiry:
         self._age(db_manager, credentials["username"], 800)
         assert self._login(client, credentials).status_code == 200
 
-    def test_an_old_account_is_refused_when_expiry_is_configured(self, client, make_user, db_manager):
+    def test_an_old_account_is_refused_when_expiry_is_configured(
+        self, client, make_user, db_manager
+    ):
         from app.routes import token as token_module
 
         credentials = make_user()
@@ -471,33 +513,61 @@ class TestDisablingAndRenewal:
         return client.post(
             "/api/v1/token/",
             params={"login_type": "user"},
-            data={"username": credentials["username"], "password": credentials["password"]},
+            data={
+                "username": credentials["username"],
+                "password": credentials["password"],
+            },
         )
 
-    def test_a_disabled_account_cannot_log_in(self, client, make_user, make_admin, auth_headers):
+    def test_a_disabled_account_cannot_log_in(
+        self, client, make_user, make_admin, auth_headers
+    ):
         credentials = make_user()
         admin = auth_headers(make_admin())
-        response = client.put(f"/api/v1/users/{credentials['username']}", headers=admin, json={"is_active": False})
+        response = client.put(
+            f"/api/v1/users/{credentials['username']}",
+            headers=admin,
+            json={"is_active": False},
+        )
         assert response.status_code == 200
         assert response.json()["is_active"] is False
         refused = self._login(client, credentials)
         assert refused.status_code == 403
         assert "disabled" in refused.json()["detail"]
 
-    def test_disabling_deletes_nothing(self, client, make_user, make_admin, auth_headers, db_manager):
+    def test_disabling_deletes_nothing(
+        self, client, make_user, make_admin, auth_headers, db_manager
+    ):
         credentials = make_user()
-        client.put(f"/api/v1/users/{credentials['username']}", headers=auth_headers(make_admin()), json={"is_active": False})
+        client.put(
+            f"/api/v1/users/{credentials['username']}",
+            headers=auth_headers(make_admin()),
+            json={"is_active": False},
+        )
         assert db_manager.get_user(credentials["username"]) is not None
 
-    def test_a_disabled_account_can_be_enabled_again(self, client, make_user, make_admin, auth_headers):
+    def test_a_disabled_account_can_be_enabled_again(
+        self, client, make_user, make_admin, auth_headers
+    ):
         credentials = make_user()
         admin = auth_headers(make_admin())
-        client.put(f"/api/v1/users/{credentials['username']}", headers=admin, json={"is_active": False})
-        client.put(f"/api/v1/users/{credentials['username']}", headers=admin, json={"is_active": True})
+        client.put(
+            f"/api/v1/users/{credentials['username']}",
+            headers=admin,
+            json={"is_active": False},
+        )
+        client.put(
+            f"/api/v1/users/{credentials['username']}",
+            headers=admin,
+            json={"is_active": True},
+        )
         assert self._login(client, credentials).status_code == 200
 
-    def test_renewal_lets_an_expired_account_log_in_again(self, client, make_user, make_admin, auth_headers, db_manager):
+    def test_renewal_lets_an_expired_account_log_in_again(
+        self, client, make_user, make_admin, auth_headers, db_manager
+    ):
         from datetime import datetime, timedelta, timezone
+
         from app.routes import token as token_module
 
         credentials = make_user()
@@ -506,18 +576,34 @@ class TestDisablingAndRenewal:
         db_manager.db.commit()
         with patch.object(token_module.settings, "account_expiry_days", 365):
             assert self._login(client, credentials).status_code == 403
-            client.put(f"/api/v1/users/{credentials['username']}", headers=auth_headers(make_admin()), json={"renew": True})
+            client.put(
+                f"/api/v1/users/{credentials['username']}",
+                headers=auth_headers(make_admin()),
+                json={"renew": True},
+            )
             assert self._login(client, credentials).status_code == 200
 
-    def test_a_standard_user_cannot_disable_anyone(self, client, make_user, auth_headers):
+    def test_a_standard_user_cannot_disable_anyone(
+        self, client, make_user, auth_headers
+    ):
         credentials = make_user()
         other = make_user(username="other@example.com")
-        response = client.put(f"/api/v1/users/{other['username']}", headers=auth_headers(credentials), json={"is_active": False})
+        response = client.put(
+            f"/api/v1/users/{other['username']}",
+            headers=auth_headers(credentials),
+            json={"is_active": False},
+        )
         assert response.status_code == 403
 
-    def test_an_administrator_can_change_roles_without_a_password(self, client, make_user, make_admin, auth_headers):
+    def test_an_administrator_can_change_roles_without_a_password(
+        self, client, make_user, make_admin, auth_headers
+    ):
         credentials = make_user()
-        response = client.put(f"/api/v1/users/{credentials['username']}", headers=auth_headers(make_admin()), json={"roles": ["admin"]})
+        response = client.put(
+            f"/api/v1/users/{credentials['username']}",
+            headers=auth_headers(make_admin()),
+            json={"roles": ["admin"]},
+        )
         assert response.status_code == 200
         assert "admin" in response.json()["roles"]
 
@@ -525,7 +611,9 @@ class TestDisablingAndRenewal:
 class TestListShowsStatus:
     """The administrator's list carries the same shape as the profile, including status."""
 
-    def test_the_list_carries_names_and_status(self, client, make_user, make_admin, auth_headers):
+    def test_the_list_carries_names_and_status(
+        self, client, make_user, make_admin, auth_headers
+    ):
         make_user()
         response = client.get("/api/v1/users/", headers=auth_headers(make_admin()))
         assert response.status_code == 200
@@ -533,9 +621,17 @@ class TestListShowsStatus:
             assert user["is_active"] is True
             assert "first_name" in user
 
-    def test_a_disabled_account_shows_as_such(self, client, make_user, make_admin, auth_headers):
+    def test_a_disabled_account_shows_as_such(
+        self, client, make_user, make_admin, auth_headers
+    ):
         credentials = make_user()
         admin = auth_headers(make_admin())
-        client.put(f"/api/v1/users/{credentials['username']}", headers=admin, json={"is_active": False})
-        listed = {u["username"]: u for u in client.get("/api/v1/users/", headers=admin).json()}
+        client.put(
+            f"/api/v1/users/{credentials['username']}",
+            headers=admin,
+            json={"is_active": False},
+        )
+        listed = {
+            u["username"]: u for u in client.get("/api/v1/users/", headers=admin).json()
+        }
         assert listed[credentials["username"]]["is_active"] is False
