@@ -285,13 +285,17 @@ jobs:
           exit-code: ${{ env.SCAN_ENFORCED == 'true' && '1' || '0' }}
 
       # The smoke test needs values where the example file leaves blanks.
-      # They are placeholders for this run only; the containers are
-      # discarded at the end of the job.
+      # Each is generated on the runner for this run only, the same way the
+      # example file tells a deployer to generate them, and is registered
+      # with the log masker so it cannot appear in any output, including
+      # the container logs printed on failure.
       - name: Prepare an environment file for the smoke test
         run: |
           cp .env.example .env
           for key in JWT_SECRET_KEY INFLUXDB_TOKEN INFLUXDB_PASSWORD POSTGRES_PASSWORD RABBITMQ_PASSWORD CALLBACK_TOKEN; do
-            sed -i "s/^${key}=$/${key}=ci-only-placeholder/" .env
+            value=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+            echo "::add-mask::${value}"
+            sed -i "s|^${key}=$|${key}=${value}|" .env
           done
 
       - name: Start the backend and its dependencies
