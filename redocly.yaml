@@ -4,5 +4,15 @@ extends:
 rules:
   security-defined: off
 
+# Redocly reads every file in the repository as potential content. The API
+# description and the docs are what it is here for; the compose files carry
+# Compose specific YAML tags it cannot parse, and the application trees and
+# the workflow hold nothing it should publish.
+ignore:
+  - docker-compose*.yml
+  - .github/**
+  - backend/**
+  - frontend/**
+
 reunite:
   ignoreMarkdocErrors: true
