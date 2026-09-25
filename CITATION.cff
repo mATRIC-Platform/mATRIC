@@ -1,13 +1,14 @@
 cff-version: 1.2.0
-message: "If you use this software for research, please cite it as below."
+message: "If you use this software in published work, a presentation or a derived project, please cite it as below."
 title: "mATRIC: Multi Access Technology Intelligent Controller"
-abstract: "mATRIC is an open intelligent network controller that unifies 5G, WiFi and LiFi under a single management framework, with real time monitoring, analytics and closed loop control across all of them."
+abstract: "mATRIC is an open source Multi Access Technology Intelligent Controller for all wired and wireless access points, including but not limited to 5G, WiFi and LiFi, with real time monitoring, analytics and closed loop control across all of them."
 authors:
   - name: "Smart Internet Lab, University of Bristol"
     website: "https://www.bristol.ac.uk/engineering/research/smart/"
-date-released: 2025-07-10
+date-released: 2026-09-25
 version: "1.0.0"
 repository-code: "https://github.com/mATRIC-Platform/mATRIC"
+url: "https://matric.uk"
 license: BSD-3-Clause
 keywords:
   - radio access network
