@@ -25,7 +25,7 @@ psycopg2 = {extras = ["binary"], version = "^2.9.10"}
 bcrypt = "4.0.1"
 pydantic-settings = "^2.2.1"
 sentry-sdk = {extras = ["fastapi"], version = "^2.16.0"}
-pyjwt = "^2.8.0"
+pyjwt = "^2.15.0"
 influxdb-client = "^1.48.0"
 sqlalchemy = "^2.0.37"
 psycopg = "^3.2.4"
