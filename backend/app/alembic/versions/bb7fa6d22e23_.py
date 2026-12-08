@@ -1,4 +1,4 @@
-"""empty message
+"""initial schema: users, agents, third party applications and commands
 
 Revision ID: bb7fa6d22e23
 Revises: 

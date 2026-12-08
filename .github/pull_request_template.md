@@ -1,9 +1,11 @@
-Before submitting your PR, please review the following checklist:
+## What this changes
 
-- [ ] **CONSIDER** adding a unit test if your PR resolves an issue.
-- [ ] **DO** keep pull requests small so they can be easily reviewed.
-- [ ] **DO** make sure unit tests pass.
-- [ ] **DO** make sure any public APIs are documented.
-- [ ] **DO** make sure not to introduce any compiler warnings.
-- [ ] **AVOID** breaking the continuous integration build.
-- [ ] **AVOID** making significant changes to the overall architecture.
+<!-- One or two sentences on what the change does and why. -->
+
+## Checklist
+
+- [ ] The commit messages follow Conventional Commits (`feat`, `fix`, `docs`, `test`, `chore`, `refactor`)
+- [ ] The relevant test suite passes locally, and new behaviour has a test
+- [ ] Documentation that describes the changed behaviour is updated
+- [ ] If the API changed, `openapi.json` has been exported again from the running backend
+- [ ] The change is small enough to review in one sitting, with unrelated work kept out

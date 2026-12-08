@@ -1,12 +1,12 @@
 # Troubleshooting
 
-This page collects the responses and failures people actually meet, what each one means, and what to do about it. It covers the public demonstration at `demo.matric.uk`, the API, and a stack you are running yourself.
+This page collects the responses and failures users, experimenters and researchers actually meet, what each one means, and what to do about it. It covers the public demonstration at `demo.matric.uk`, the API, and a stack you are running yourself.
 
 ## Error 1015 on the demonstration
 
 If a request to `demo.matric.uk` comes back with **error 1015**, usually rendered as a Cloudflare page saying you are being rate limited, the request never reached mATRIC. The demonstration sits behind Cloudflare, which counts requests and refuses them at the edge once a client exceeds the permitted rate.
 
-This is a property of the demonstration rather than of the platform. `demo.matric.uk` is a shared instance provided so that people can try mATRIC without deploying it, and the limit exists so that one enthusiastic client cannot make it unusable for everyone else. A deployment you run yourself has no such limit unless you configure one.
+This is a property of the demonstration rather than of the platform. `demo.matric.uk` is a shared instance provided so that users, experimenters and researchers can try mATRIC without deploying it, and the limit exists so that one enthusiastic client cannot make it unusable for everyone else. A deployment you run yourself has no such limit unless you configure one.
 
 What to do:
 

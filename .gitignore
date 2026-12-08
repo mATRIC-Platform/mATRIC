@@ -34,7 +34,7 @@ frontend/.vite/
 
 # Runtime output from the xApp and emulators
 backend/app/xapp/logs/
-backend/app/xapp/logs_nn/
+backend/app/xapp/logs_*/
 backend/app/xapp/*.log
 
 # Working copies and backups that belong to a machine, not the repository
@@ -49,6 +49,8 @@ docker-compose.bak*.yml
 .DS_Store
 Thumbs.db
 
-# Configuration for specific deployments, kept on the machine that uses it
-backend/app/xapp/xapp_app_NN.py
-backend/app/xapp/xapp_settings_nn.json
+# Local variants of the example xApp, kept on the machine that uses them
+backend/app/xapp/xapp_app_*.py
+!backend/app/xapp/xapp_app.py
+backend/app/xapp/xapp_settings_*.json
+!backend/app/xapp/xapp_settings.json
