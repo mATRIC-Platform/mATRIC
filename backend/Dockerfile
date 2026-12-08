@@ -35,9 +35,12 @@ ENV PYTHONPATH=/app \
     PATH=/opt/venv/bin:$PATH \
     ANSIBLE_PLAYBOOK_BIN=/opt/venv/bin/ansible-playbook
 
-# Runtime tools: the Postgres client library, and what Ansible needs to reach
-# the emulated hosts.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Debian's current security fixes are applied first, so the image carries
+# them even when the base image has not been rebuilt yet. Then the runtime
+# tools: the Postgres client library, and what Ansible needs to reach the
+# emulated hosts.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+ && apt-get install -y --no-install-recommends \
     ca-certificates curl git libpq5 openssh-client sshpass \
  && rm -rf /var/lib/apt/lists/*
 

@@ -18,6 +18,11 @@ RUN npm run build
 # Stage 1, based on Nginx, serves only the compiled application
 FROM nginx:1
 
+# Debian's current security fixes are applied, so the image carries them even
+# when the base image has not been rebuilt yet.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build-stage /app/dist/ /usr/share/nginx/html
 
 COPY ./nginx.conf /etc/nginx/conf.d/default.conf
