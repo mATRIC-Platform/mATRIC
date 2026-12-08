@@ -32,7 +32,7 @@ This documentation is organised by what you are trying to do.
 
 **Integrating with it.** [Build an agent](guides/build-an-agent.md) covers supporting a new kind of access point. [Integrate a third party application](guides/integrate-an-application.md) covers authenticating and using the API from outside the platform. [Write an xApp](guides/write-an-xapp.md) walks through the worked example that closes the loop. [The emulator](guides/the-emulator.md) covers simulated access points. [Users, roles and authentication](users-and-authentication.md) describes the three kinds of caller and what each may do.
 
-**The API.** The [API reference](https://matric-docs.redocly.app) is generated from the running backend and lists every endpoint with its request and response schemas.
+**The API.** The [API reference](https://matric-docs.redocly.app/openapi) is generated from the running backend and lists every endpoint with its request and response schemas.
 
 ## Licence
 
