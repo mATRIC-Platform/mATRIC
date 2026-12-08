@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to mATRIC. Contributions are welcome from researchers, developers, students and collaborators in academia and industry alike, and they take many forms: bug reports, documentation improvements, feature suggestions, tests, and code.
 
-mATRIC is the Multi Access Technology Intelligent Controller, developed at the [Smart Internet Lab, University of Bristol](https://www.bristol.ac.uk/engineering/research/smart/). It provides intelligent control and optimisation across heterogeneous wireless access networks, covering 5G, WiFi and LiFi.
+mATRIC is the Multi Access Technology Intelligent Controller, developed at the [Smart Internet Lab, University of Bristol](https://www.bristol.ac.uk/engineering/research/smart/). It is an open source controller for all wired and wireless access points, including but not limited to 5G, WiFi and LiFi, providing intelligent control and optimisation across them.
 
 By taking part in this project you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
 

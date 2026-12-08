@@ -72,6 +72,13 @@ describe("the sidebar", () => {
     expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"))
   })
 
+  it("points the API documentation at the deployment's own API, not a fixed address", () => {
+    renderPage(<SidebarItems />)
+    const link = screen.getByText("API Documentation").closest("a")
+    expect(link).toHaveAttribute("href", "http://localhost:8888/docs")
+    expect(link?.getAttribute("href")).not.toContain("127.0.0.1")
+  })
+
   it("does not offer the admin area to an ordinary user", () => {
     renderPage(<SidebarItems />)
     expect(screen.queryByText("Admin")).toBeNull()

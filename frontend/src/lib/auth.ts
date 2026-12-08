@@ -3,9 +3,9 @@
 
 // The API address is supplied at build time through VITE_API_URL. The
 // fallback keeps local development working when it is not set.
-export const API_BASE = `${
+export const API_ORIGIN: string =
   import.meta.env.VITE_API_URL ?? "http://localhost:8888"
-}/api/v1`
+export const API_BASE = `${API_ORIGIN}/api/v1`
 
 const LS_KEYS = ["jwt", "access_token", "token"] as const
 

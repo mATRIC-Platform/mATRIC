@@ -3,19 +3,19 @@
 </p>
 
 <p align="center">
-  One controller for every access technology.
+  One intelligent controller for every access technology.
 </p>
 
 ---
 
-mATRIC, the Multi Access Technology Intelligent Controller, is an open intelligent network controller that unifies 5G, WiFi and LiFi under a single management framework. It was developed at the Smart Internet Lab, University of Bristol.
+mATRIC is an open source Multi Access Technology Intelligent Controller for all wired and wireless access points, including but not limited to 5G, WiFi and LiFi. It provides real time monitoring, analytics and closed loop control across all of them under a single management framework, and was developed at the Smart Internet Lab, University of Bristol.
 
-Wireless deployments increasingly mix radio technologies, yet each technology usually arrives with its own management stack and none of them coordinate. mATRIC closes that gap. It is technology agnostic, integrates heterogeneous access networks under one framework, and coordinates resources based on network conditions and user requirements.
+Networks increasingly mix access technologies, wired and wireless, yet each technology usually arrives with its own management stack and none of them coordinate. mATRIC closes that gap. It is technology agnostic, integrates heterogeneous access networks under one framework, and coordinates resources based on network conditions and user requirements.
 
 ## Capabilities
 
 - Real time and near real time monitoring and control
-- Cellular and non cellular access technologies, covering 5G, WiFi and LiFi
+- Any access point, wired or wireless, through the same interfaces; 5G, WiFi and LiFi are supported today
 - Monitoring, intelligence and data analytics
 - Control and optimisation of radio access network resources
 - A documented REST API for third party applications

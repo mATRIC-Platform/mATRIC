@@ -8,10 +8,6 @@ import type {
   EmulatorCreateRequest,
   EmulatorCreateResponse,
   EmulatorStatusResponse,
-  ItemCreate,
-  ItemPublic,
-  ItemUpdate,
-  ItemsPublic,
   Message,
   NewPassword,
   Token,
@@ -31,7 +27,6 @@ import type {
 export type TDataLoginAccessToken = { formData: Body_login_login_access_token }
 export type TDataRecoverPassword = { email: string }
 export type TDataResetPassword = { requestBody: NewPassword }
-export type TDataRecoverPasswordHtmlContent = { email: string }
 
 export class LoginService {
   public static loginAccessToken(
@@ -47,12 +42,6 @@ export class LoginService {
     })
   }
 
-  public static testToken(): CancelablePromise<UserPublic> {
-    return __request(OpenAPI, {
-      method: "POST",
-      url: "/api/v1/login/test-token",
-    })
-  }
 
   public static recoverPassword(
     data: TDataRecoverPassword,
@@ -82,17 +71,6 @@ export class LoginService {
     })
   }
 
-  public static recoverPasswordHtmlContent(
-    data: TDataRecoverPasswordHtmlContent,
-  ): CancelablePromise<string> {
-    const { email } = data
-    return __request(OpenAPI, {
-      method: "POST",
-      url: "/api/v1/password-recovery-html-content/{email}",
-      path: { email },
-      errors: { 422: `Validation Error` },
-    })
-  }
 }
 
 /* ===========================
@@ -222,95 +200,6 @@ export class UsersService {
       method: "DELETE",
       url: "/api/v1/users/{username}",
       path: { username: username },
-      errors: { 422: `Validation Error` },
-    })
-  }
-}
-
-/* ===========================
-   UTILS
-=========================== */
-
-export type TDataTestEmail = { emailTo: string }
-
-export class UtilsService {
-  public static testEmail(data: TDataTestEmail): CancelablePromise<Message> {
-    const { emailTo } = data
-    return __request(OpenAPI, {
-      method: "POST",
-      url: "/api/v1/utils/test-email/",
-      query: { email_to: emailTo },
-      errors: { 422: `Validation Error` },
-    })
-  }
-}
-
-/* ===========================
-   ITEMS
-=========================== */
-
-export type TDataReadItems = { limit?: number; skip?: number }
-export type TDataCreateItem = { requestBody: ItemCreate }
-export type TDataReadItem = { id: number }
-export type TDataUpdateItem = { id: number; requestBody: ItemUpdate }
-export type TDataDeleteItem = { id: number }
-
-export class ItemsService {
-  public static readItems(
-    data: TDataReadItems = {},
-  ): CancelablePromise<ItemsPublic> {
-    const { limit = 100, skip = 0 } = data
-    return __request(OpenAPI, {
-      method: "GET",
-      url: "/api/v1/items/",
-      query: { skip, limit },
-      errors: { 422: `Validation Error` },
-    })
-  }
-
-  public static createItem(
-    data: TDataCreateItem,
-  ): CancelablePromise<ItemPublic> {
-    const { requestBody } = data
-    return __request(OpenAPI, {
-      method: "POST",
-      url: "/api/v1/items/",
-      body: requestBody,
-      mediaType: "application/json",
-      errors: { 422: `Validation Error` },
-    })
-  }
-
-  public static readItem(data: TDataReadItem): CancelablePromise<ItemPublic> {
-    const { id } = data
-    return __request(OpenAPI, {
-      method: "GET",
-      url: "/api/v1/items/{id}",
-      path: { id },
-      errors: { 422: `Validation Error` },
-    })
-  }
-
-  public static updateItem(
-    data: TDataUpdateItem,
-  ): CancelablePromise<ItemPublic> {
-    const { id, requestBody } = data
-    return __request(OpenAPI, {
-      method: "PUT",
-      url: "/api/v1/items/{id}",
-      path: { id },
-      body: requestBody,
-      mediaType: "application/json",
-      errors: { 422: `Validation Error` },
-    })
-  }
-
-  public static deleteItem(data: TDataDeleteItem): CancelablePromise<Message> {
-    const { id } = data
-    return __request(OpenAPI, {
-      method: "DELETE",
-      url: "/api/v1/items/{id}",
-      path: { id },
       errors: { 422: `Validation Error` },
     })
   }

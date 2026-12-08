@@ -12,6 +12,7 @@ import {
 } from "react-icons/fi"
 
 import type { UserPublic } from "../../client"
+import { API_ORIGIN } from "../../lib/auth"
 import { SHOW_SETTINGS_LINK } from "../../lib/uiFlags"
 
 type Item = {
@@ -28,7 +29,9 @@ const baseItems: Item[] = [
   {
     icon: FiCode,
     title: "API Documentation",
-    path: "http://127.0.0.1:8888/docs",
+    // The backend serves its interactive reference at /docs on the API
+    // origin, which the same deployment's proxy routes to it.
+    path: `${API_ORIGIN}/docs`,
     external: true,
   },
 ]
