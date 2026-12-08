@@ -28,7 +28,7 @@ Publishing goes through a single durable direct exchange, `default_exchange`, wi
 
 Each kind of work has its own subscriber, and each subscriber runs as a separate container from the same backend image, differing only in the command it runs. The set mirrors the routing keys: agent updates, agent details, agent data, commands, and the emulator, with separate emulator subscribers for Linux and Windows hosts.
 
-This design has one consequence that surprises people reading the API for the first time. A successful response to an update or a command means the platform accepted and queued the request, not that it has been stored or executed. Confirmation of the outcome, where it exists at all, arrives through the callback path rather than in the response.
+This design has one consequence that surprises users, experimenters and researchers reading the API for the first time. A successful response to an update or a command means the platform accepted and queued the request, not that it has been stored or executed. Confirmation of the outcome, where it exists at all, arrives through the callback path rather than in the response.
 
 ## Callbacks and WebSockets
 

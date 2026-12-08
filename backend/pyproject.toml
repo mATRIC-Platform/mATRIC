@@ -12,27 +12,25 @@ starlette = ">=1.3.1"
 python-multipart = ">=0.0.31,<0.1"
 email-validator = "^2.1.0.post1"
 passlib = {extras = ["bcrypt"], version = "^1.7.4"}
-tenacity = "^8.2.3"
 pydantic = ">2.0"
-emails = "^0.6"
-
-gunicorn = "^22.0.0"
-jinja2 = "^3.1.4"
 alembic = "^1.12.1"
 httpx = "^0.28"
-psycopg2 = {extras = ["binary"], version = "^2.9.10"}
 # Pin bcrypt until passlib supports the latest
 bcrypt = "4.0.1"
 pydantic-settings = "^2.2.1"
-sentry-sdk = {extras = ["fastapi"], version = "^2.16.0"}
 pyjwt = "^2.8.0"
 influxdb-client = "^1.48.0"
 sqlalchemy = "^2.0.37"
 psycopg = "^3.2.4"
 pika = "^1.3.2"
+# The agents, emulators and callbacks post over HTTP with requests; the
+# websockets package is the client the xApp uses.
+requests = "^2.32"
+websockets = ">=15"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0"
+httpx = "^0.28"
 pytest-asyncio = "^1.0"
 mypy = "^1.8.0"
 ruff = "^0.2.2"

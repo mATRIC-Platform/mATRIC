@@ -54,7 +54,7 @@ WORKDIR /app/
 
 # Application files
 COPY ./scripts/ /app/
-COPY alembic.ini prestart.sh tests-start.sh /app/
+COPY alembic.ini prestart.sh /app/
 COPY app /app/app
 
 # The start scripts live outside /app so that a development bind mount of

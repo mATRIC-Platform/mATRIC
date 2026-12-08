@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     influxdb_org: str = "University of Bristol"
     # Issued by InfluxDB after first run and supplied through the environment.
     influxdb_token: str = ""
-    influxdb_bucket: str = "MatchingServices"
+    influxdb_bucket: str = "matric"
 
     # Email settings. When smtp_host is empty, email sending is disabled and
     # outgoing messages are logged instead, which keeps development safe.
