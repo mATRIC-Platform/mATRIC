@@ -1,14 +1,13 @@
 # mATRIC
 
-mATRIC, the Multi Access Technology Intelligent Controller, is an open intelligent network controller that unifies 5G, WiFi and LiFi under a single management framework. It was developed at the Smart Internet Lab, University of Bristol.
+mATRIC is an open source Multi Access Technology Intelligent Controller for all wired and wireless access points, including but not limited to 5G, WiFi and LiFi. It provides real time monitoring, analytics and closed loop control across all of them under a single management framework, and was developed at the Smart Internet Lab, University of Bristol.
 
-Wireless deployments increasingly mix radio technologies. A venue might run 5G for wide area coverage, WiFi for general access and LiFi for dense interference free hotspots, yet each technology usually arrives with its own management stack and none of them coordinate. mATRIC closes that gap: it is technology agnostic, integrates heterogeneous access networks under one framework, and coordinates resources based on network conditions and user requirements.
+Networks increasingly mix access technologies, wired and wireless. A venue might run 5G for wide area coverage, WiFi for general access and LiFi for dense interference free hotspots, yet each technology usually arrives with its own management stack and none of them coordinate. mATRIC closes that gap: it is technology agnostic, integrates heterogeneous access networks under one framework, and coordinates resources based on network conditions and user requirements.
 
 ## What the platform does
 
 - **Real time and near real time control.** Collect metrics, evaluate them, and push commands back to the network within a closed loop.
-- **One interface for every access technology.** 5G New Radio, WiFi and LiFi are managed through the same endpoints, with vendor specific behaviour isolated in agents.
-- **Standards compatible.** The platform is built to sit within Open RAN architectures and works with standard O-RAN and 3GPP interfaces, including E2 and O1.
+- **One interface for every access technology.** Any access point, wired or wireless, is managed through the same endpoints, with vendor specific behaviour isolated in agents. 5G, WiFi and LiFi are supported today, and a new technology arrives as an agent rather than as a change to the core.
 - **A data foundation.** PostgreSQL for platform metadata, InfluxDB for time series telemetry, and RabbitMQ for reliable messaging between components.
 - **Open by design.** A documented REST API for third party applications, agent onboarding for new access points, and an open source codebase.
 - **Conflict resolution.** When applications issue competing commands, a dedicated layer applies predefined rules and priorities so the network receives a consistent instruction.

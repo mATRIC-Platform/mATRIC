@@ -19,9 +19,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
 import { Route as LayoutAccessPointsRouteImport } from './routes/_layout/access-points'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
-import { Route as LayoutDocsRouteImport } from './routes/_layout/docs'
 import { Route as LayoutEmulatorRouteImport } from './routes/_layout/emulator'
-import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 
 const LayoutRoute = LayoutRouteImport.update({
@@ -73,19 +71,9 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutDocsRoute = LayoutDocsRouteImport.update({
-  id: '/docs',
-  path: '/docs',
-  getParentRoute: () => LayoutRoute,
-} as any)
 const LayoutEmulatorRoute = LayoutEmulatorRouteImport.update({
   id: '/emulator',
   path: '/emulator',
-  getParentRoute: () => LayoutRoute,
-} as any)
-const LayoutItemsRoute = LayoutItemsRouteImport.update({
-  id: '/items',
-  path: '/items',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
@@ -104,9 +92,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/access-points': typeof LayoutAccessPointsRoute
   '/admin': typeof LayoutAdminRoute
-  '/docs': typeof LayoutDocsRoute
   '/emulator': typeof LayoutEmulatorRoute
-  '/items': typeof LayoutItemsRoute
   '/settings': typeof LayoutSettingsRoute
 }
 export interface FileRoutesByTo {
@@ -118,9 +104,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/access-points': typeof LayoutAccessPointsRoute
   '/admin': typeof LayoutAdminRoute
-  '/docs': typeof LayoutDocsRoute
   '/emulator': typeof LayoutEmulatorRoute
-  '/items': typeof LayoutItemsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
 }
@@ -135,9 +119,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_layout/access-points': typeof LayoutAccessPointsRoute
   '/_layout/admin': typeof LayoutAdminRoute
-  '/_layout/docs': typeof LayoutDocsRoute
   '/_layout/emulator': typeof LayoutEmulatorRoute
-  '/_layout/items': typeof LayoutItemsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
 }
@@ -153,9 +135,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/access-points'
     | '/admin'
-    | '/docs'
     | '/emulator'
-    | '/items'
     | '/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -167,9 +147,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/access-points'
     | '/admin'
-    | '/docs'
     | '/emulator'
-    | '/items'
     | '/settings'
     | '/'
   id:
@@ -183,9 +161,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_layout/access-points'
     | '/_layout/admin'
-    | '/_layout/docs'
     | '/_layout/emulator'
-    | '/_layout/items'
     | '/_layout/settings'
     | '/_layout/'
   fileRoutesById: FileRoutesById
@@ -272,25 +248,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/docs': {
-      id: '/_layout/docs'
-      path: '/docs'
-      fullPath: '/docs'
-      preLoaderRoute: typeof LayoutDocsRouteImport
-      parentRoute: typeof LayoutRoute
-    }
     '/_layout/emulator': {
       id: '/_layout/emulator'
       path: '/emulator'
       fullPath: '/emulator'
       preLoaderRoute: typeof LayoutEmulatorRouteImport
-      parentRoute: typeof LayoutRoute
-    }
-    '/_layout/items': {
-      id: '/_layout/items'
-      path: '/items'
-      fullPath: '/items'
-      preLoaderRoute: typeof LayoutItemsRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/settings': {
@@ -306,9 +268,7 @@ declare module '@tanstack/react-router' {
 interface LayoutRouteChildren {
   LayoutAccessPointsRoute: typeof LayoutAccessPointsRoute
   LayoutAdminRoute: typeof LayoutAdminRoute
-  LayoutDocsRoute: typeof LayoutDocsRoute
   LayoutEmulatorRoute: typeof LayoutEmulatorRoute
-  LayoutItemsRoute: typeof LayoutItemsRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
 }
@@ -316,9 +276,7 @@ interface LayoutRouteChildren {
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAccessPointsRoute: LayoutAccessPointsRoute,
   LayoutAdminRoute: LayoutAdminRoute,
-  LayoutDocsRoute: LayoutDocsRoute,
   LayoutEmulatorRoute: LayoutEmulatorRoute,
-  LayoutItemsRoute: LayoutItemsRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
 }

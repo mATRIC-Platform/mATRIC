@@ -16,9 +16,11 @@ from app.routes.metrics import router as metrics_router
 from app.routes.send_command import router as send_command_router
 
 API_DESCRIPTION = """
-mATRIC unifies 5G, WiFi and LiFi under a single management framework. This API is
-the interface to the platform for three kinds of caller, each authenticating
-through the same token endpoint with its own login type.
+mATRIC is an open source Multi Access Technology Intelligent Controller for all wired and wireless access points, including but not limited to 5G, WiFi and LiFi. It provides real time
+monitoring, analytics and closed loop control across all of them under a
+single management framework. This API is the interface to the platform for
+three kinds of caller, each authenticating through the same token endpoint
+with its own login type.
 
 **Users** manage the platform. Administrators register agents and third party
 applications, and manage user accounts. Anyone may register through the public

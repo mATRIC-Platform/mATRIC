@@ -11,12 +11,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import React from "react"
 import { useForm } from "react-hook-form"
 
-import { ItemsService, UsersService } from "../../client"
+import { UsersService } from "../../client"
 import useCustomToast from "../../hooks/useCustomToast"
 
 interface DeleteProps {
   type: string
-  id: number | string
+  id: string
   isOpen: boolean
   onClose: () => void
 }
@@ -30,11 +30,9 @@ const Delete = ({ type, id, isOpen, onClose }: DeleteProps) => {
     formState: { isSubmitting },
   } = useForm()
 
-  const deleteEntity = async (id: number | string) => {
-    if (type === "Item") {
-      await ItemsService.deleteItem({ id: id as number })
-    } else if (type === "User") {
-      await UsersService.deleteUser({ username: id as string })
+  const deleteEntity = async (id: string) => {
+    if (type === "User") {
+      await UsersService.deleteUser({ username: id })
     } else {
       throw new Error(`Unexpected type: ${type}`)
     }
@@ -58,9 +56,7 @@ const Delete = ({ type, id, isOpen, onClose }: DeleteProps) => {
       )
     },
     onSettled: () => {
-      queryClient.invalidateQueries({
-        queryKey: [type === "Item" ? "items" : "users"],
-      })
+      queryClient.invalidateQueries({ queryKey: ["users"] })
     },
   })
 
@@ -82,12 +78,6 @@ const Delete = ({ type, id, isOpen, onClose }: DeleteProps) => {
             <AlertDialogHeader>Delete {type}</AlertDialogHeader>
 
             <AlertDialogBody>
-              {type === "User" && (
-                <span>
-                  All items associated with this user will also be{" "}
-                  <strong>permantly deleted. </strong>
-                </span>
-              )}
               Are you sure? You will not be able to undo this action.
             </AlertDialogBody>
 

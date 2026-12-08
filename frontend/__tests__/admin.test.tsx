@@ -32,13 +32,10 @@ vi.mock("../src/client", async () => {
       deleteUser: vi.fn(() => Promise.resolve({})),
       readUserMe: vi.fn(() => Promise.resolve({})),
     },
-    ItemsService: {
-      deleteItem: vi.fn(() => Promise.resolve({})),
-    },
   }
 })
 
-import { ItemsService, UsersService } from "../src/client"
+import { UsersService } from "../src/client"
 import AddUser from "../src/components/Admin/AddUser"
 import EditUser from "../src/components/Admin/EditUser"
 import DeleteAlert from "../src/components/Common/DeleteAlert"
@@ -239,10 +236,13 @@ describe("confirming a deletion", () => {
     await waitFor(() => expect(UsersService.deleteUser).toHaveBeenCalled())
   })
 
-  it("deletes an item through the item service instead", async () => {
-    renderPage(<DeleteAlert type="Item" id={2} isOpen onClose={vi.fn()} />)
+  it("refuses a kind of record it does not know how to delete", async () => {
+    renderPage(<DeleteAlert type="Widget" id="w1" isOpen onClose={vi.fn()} />)
     fireEvent.click(screen.getByRole("button", { name: /delete/i }))
-    await waitFor(() => expect(ItemsService.deleteItem).toHaveBeenCalled())
+    await waitFor(() => expect(UsersService.deleteUser).not.toHaveBeenCalled())
+    expect(
+      await screen.findByText(/while deleting the widget/i),
+    ).toBeInTheDocument()
   })
 
   it("deletes nothing when cancelled", async () => {
