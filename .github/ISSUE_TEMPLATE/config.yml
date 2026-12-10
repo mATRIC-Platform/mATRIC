@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/mATRIC-Platform/mATRIC/security/advisories/new
+    about: Security problems are handled privately. Please do not open a public issue for them.
+  - name: Questions and general contact
+    url: mailto:info@matric.uk
+    about: For questions that are not a bug or a feature request.
