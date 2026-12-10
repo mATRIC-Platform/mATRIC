@@ -19,8 +19,12 @@ RUN npm run build
 FROM nginx:1
 
 # Debian's current security fixes are applied, so the image carries them even
-# when the base image has not been rebuilt yet.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+# when the base image has not been rebuilt yet. APT_REFRESH takes part in the
+# layer's cache key; CI passes the date, so a cached layer is never more than
+# a day behind Debian.
+ARG APT_REFRESH=unset
+RUN echo "security refresh ${APT_REFRESH}" \
+ && apt-get update && apt-get upgrade -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build-stage /app/dist/ /usr/share/nginx/html
