@@ -38,8 +38,11 @@ ENV PYTHONPATH=/app \
 # Debian's current security fixes are applied first, so the image carries
 # them even when the base image has not been rebuilt yet. Then the runtime
 # tools: the Postgres client library, and what Ansible needs to reach the
-# emulated hosts.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+# emulated hosts. APT_REFRESH takes part in the layer's cache key; CI passes
+# the date, so a cached layer is never more than a day behind Debian.
+ARG APT_REFRESH=unset
+RUN echo "security refresh ${APT_REFRESH}" \
+ && apt-get update && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends \
     ca-certificates curl git libpq5 openssh-client sshpass \
  && rm -rf /var/lib/apt/lists/*

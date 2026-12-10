@@ -266,6 +266,13 @@ jobs:
       # into the local daemon under the names the compose files expect. The
       # layer cache lives in Actions, so a pull request that leaves the
       # dependencies alone rebuilds in seconds.
+      # The apt layer of each image is keyed on today's date, so Debian's
+      # security fixes published since the last build are picked up once a
+      # day instead of staying behind the cached layer.
+      - name: Date the security refresh
+        id: refresh
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Build the backend image
         uses: docker/build-push-action@v7
         with:
@@ -275,6 +282,7 @@ jobs:
           tags: ${{ env.DOCKER_IMAGE_BACKEND }}:${{ env.TAG }}
           build-args: |
             INSTALL_DEV=false
+            APT_REFRESH=${{ steps.refresh.outputs.date }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
@@ -287,6 +295,7 @@ jobs:
           tags: ${{ env.DOCKER_IMAGE_FRONTEND }}:${{ env.TAG }}
           build-args: |
             VITE_API_URL=http://localhost:8888
+            APT_REFRESH=${{ steps.refresh.outputs.date }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 
