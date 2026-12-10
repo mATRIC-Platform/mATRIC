@@ -8,7 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH=/opt/venv/bin:$PATH \
     POETRY_VIRTUALENVS_CREATE=false
 
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev \
+# Debian's mirrors are reached over HTTPS, since some networks allow nothing
+# else out; the base image ships the certificate bundle, so this is safe to
+# do before the first apt-get.
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+ && apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev \
  && rm -rf /var/lib/apt/lists/*
 
 RUN python -m venv /opt/venv \
@@ -42,6 +46,7 @@ ENV PYTHONPATH=/app \
 # the date, so a cached layer is never more than a day behind Debian.
 ARG APT_REFRESH=unset
 RUN echo "security refresh ${APT_REFRESH}" \
+ && sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
  && apt-get update && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends \
     ca-certificates curl git libpq5 openssh-client sshpass \
@@ -49,9 +54,13 @@ RUN echo "security refresh ${APT_REFRESH}" \
 
 COPY --from=builder /opt/venv /opt/venv
 
-# Playbooks name /usr/bin/python3 as their interpreter, so it is the
-# environment's interpreter and sees the same packages as the application.
-RUN ln -sf /opt/venv/bin/python3 /usr/bin/python3
+# Playbooks name /usr/bin/python3 as their interpreter. A symlink would not
+# do: Python resolves it and starts the bare interpreter without the virtual
+# environment's packages, so the emulators fail on their first import. A
+# wrapper that executes the environment's own interpreter by its real path
+# activates it properly.
+RUN printf '#!/bin/sh\nexec /opt/venv/bin/python3 "$@"\n' > /usr/bin/python3 \
+ && chmod 755 /usr/bin/python3
 
 WORKDIR /app/
 

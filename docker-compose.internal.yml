@@ -1,0 +1,12 @@
+# Deployment on an internal network, reached by a private address over plain
+# HTTP, where no certificate can be issued. Used together with
+# docker-compose.yml and docker-compose.traefik.yml, in place of the Cloudflare
+# file; see docs/deploy/server.md.
+#
+# The main compose file bakes https://DOMAIN into the frontend as the API
+# address. This file overrides that one argument.
+services:
+  frontend:
+    build:
+      args:
+        - VITE_API_URL=http://${DOMAIN?Variable not set}
