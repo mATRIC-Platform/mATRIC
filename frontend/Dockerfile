@@ -24,6 +24,7 @@ FROM nginx:1
 # a day behind Debian.
 ARG APT_REFRESH=unset
 RUN echo "security refresh ${APT_REFRESH}" \
+ && sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
  && apt-get update && apt-get upgrade -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 

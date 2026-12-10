@@ -21,10 +21,13 @@ The server does not need any inbound ports opened when the Cloudflare tunnel des
 ## Get the code and configure it
 
 ```bash
-git clone git@github.com:mATRIC-Platform/mATRIC.git
+git clone https://github.com/mATRIC-Platform/mATRIC.git
 cd mATRIC
 cp .env.example .env
+cp frontend/.env.example frontend/.env
 ```
+
+The second file holds the Mapbox token the frontend build bakes into the bundle; without it the access point map shows no tiles. Put the token in `VITE_MAPBOX_TOKEN` there and in `MAPBOX_TOKEN` in `.env`, which the backend uses for place name lookups. A token created for the deployment at `https://account.mapbox.com` is preferable to one shared with another machine, since it can be revoked on its own.
 
 Every value in `.env` is described in the [configuration reference](../get-started/configuration.md). For a deployment the ones that differ from local work are:
 
@@ -61,6 +64,18 @@ alias matric='docker compose -f docker-compose.yml -f docker-compose.traefik.yml
 ```
 
 The first run builds both images and starts the containers. Check them with `matric ps`; every container should be `Up` and `mq` marked healthy.
+
+## Deploying on an internal network
+
+A deployment reached only by a private address, for example a virtual machine on a laboratory network, differs in two ways. There is no public hostname, so no certificate can be issued and the site is served over plain HTTP; and there is no tunnel. Plain HTTP means credentials cross the network unencrypted, which is acceptable on a closed network and not otherwise.
+
+`DOMAIN`, `BACKEND_CORS_ORIGINS` and `SERVER_HOST` take the address, as `10.0.0.5`, `http://10.0.0.5` and `http://10.0.0.5`. The compose files are the main one, the Traefik file, and `docker-compose.internal.yml`, which replaces the Cloudflare file and tells the frontend build to call the API over HTTP:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.traefik.yml -f docker-compose.internal.yml up -d --build
+```
+
+Everything else on this page applies unchanged, with `http://` in place of `https://` in the addresses. Networks of this kind often allow outbound HTTPS only; the images fetch Debian packages over HTTPS for that reason, and Docker Hub, GitHub, PyPI and the npm registry are HTTPS already.
 
 ## First run tasks
 
